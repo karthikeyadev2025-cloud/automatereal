@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+admin/.env
+app/env.json
+app/android/key.properties
+app/android/app/google-services.json
+app/ios/Runner/GoogleService-Info.plist
+*.jks
+.DS_Store
