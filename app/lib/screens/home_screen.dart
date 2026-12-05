@@ -35,6 +35,9 @@ class HomeScreen extends StatelessWidget {
           final emi = Json.from(d['emi']);
           final rewards = Json.from(d['rewards']);
           final carry = Json.from(d['carry']);
+          final rank = Json.from(d['rank']);
+          final matching = Json.from(d['matching']);
+          final perf = Json.from(d['performance']);
           final unread = toD(d['unread']).toInt();
           final first = (c['full_name'] as String).split(' ').first;
 
@@ -141,6 +144,34 @@ class HomeScreen extends StatelessWidget {
                     StatTile(icon: Icons.diversity_3_rounded, label: 'Team members', value: count(team['total']), bg: RA.amberSoft, onTap: () => context.go('/team')),
                   ],
                 ),
+              ),
+
+              // rank, matching and performance
+              SectionCard(
+                onTap: () => context.push('/rank'),
+                child: Column(children: [
+                  CardHeader(
+                    icon: Icons.workspace_premium_rounded,
+                    title: 'Rank: ${rank['name']}',
+                    subtitle: toD(rank['percent']) > 0 ? '${bv(rank['percent'])}% team difference income' : 'Your plan progress',
+                    trailing: const Icon(Icons.chevron_right_rounded, color: RA.muted),
+                  ),
+                  const SizedBox(height: 10),
+                  KV('Matching bonus', toD(matching['percent']) > 0 ? '${bv(matching['percent'])}%' : 'Need ${List<Json>.from(matching['tiers']).isEmpty ? '-' : List<Json>.from(matching['tiers']).first['min_directs']} directs',
+                      valueColor: toD(matching['percent']) > 0 ? RA.teal : RA.amber),
+                  KV('Direct sponsors counted', count(matching['directs'])),
+                  KV('Performance bonus (${count(perf['window_months'])}-month BV ${bv(perf['cumulative_bv'])})', '+${bv(perf['percent'])}%'),
+                  if (rank['next_name'] != null) ...[
+                    const SizedBox(height: 8),
+                    ProgressLine(toD(rank['next_current_bv']) / (toD(rank['next_required_bv']) == 0 ? 1 : toD(rank['next_required_bv']))),
+                    const SizedBox(height: 6),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text('Next: ${rank['next_name']} · ${bv(rank['next_current_bv'])} / ${bv(rank['next_required_bv'])} BV in ${count(rank['next_window_months'])} months',
+                          style: const TextStyle(color: RA.muted, fontSize: 13)),
+                    ),
+                  ],
+                ]),
               ),
 
               // earnings

@@ -17,6 +17,7 @@ import 'screens/kyc_screen.dart';
 import 'screens/more_screen.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/orders_screen.dart';
+import 'screens/plan_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/rewards_screen.dart';
 import 'screens/sales_screen.dart';
@@ -61,6 +62,7 @@ GoRouter buildRouter() {
       ),
       GoRoute(path: '/bv', builder: (_, _) => const BvSummaryScreen()),
       GoRoute(path: '/emi', builder: (_, _) => const EmiScreen()),
+      GoRoute(path: '/rank', builder: (_, _) => const PlanScreen()),
       GoRoute(path: '/rewards', builder: (_, _) => const RewardsScreen()),
       GoRoute(path: '/catalog', builder: (_, _) => const CatalogScreen()),
       GoRoute(path: '/orders', builder: (_, _) => const OrdersScreen()),

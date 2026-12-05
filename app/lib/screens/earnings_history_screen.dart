@@ -17,9 +17,15 @@ class _EarningsHistoryScreenState extends State<EarningsHistoryScreen> {
 
   static const _types = {
     null: 'All',
-    'direct_sale': 'Direct sale',
-    'binary_match': 'Team matching',
-    'b2c_level': 'B2C level',
+    'referral': 'Referral',
+    'binary_match': 'Matching',
+    'retail_margin': 'Retail margin',
+    'personal_commission': 'Personal commission',
+    'demo_expense': 'Demo expenses',
+    'performance_bonus': 'Performance',
+    'team_bonus': 'Rank income',
+    'royalty_pool': 'Royalty pool',
+    'experience_pool': 'Experience pool',
     'reward': 'Rewards',
     'emi_support': 'EMI support',
     'adjustment': 'Adjustments',

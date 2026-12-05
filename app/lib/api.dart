@@ -87,12 +87,23 @@ class Api {
   static Future<List<Json>> earnings({int limit = 50, int offset = 0, String? type}) async =>
       List<Json>.from(await _rpc('my_earnings', {'p_limit': limit, 'p_offset': offset, 'p_type': type}));
 
+  /// Catalogue with the price and BV for the plan: B2B = DP, B2C = MRP.
   static Future<List<Json>> products({String? plan}) async {
-    var q = db.from('products').select('id,sku,name,description,image_url,mrp,price,bv,b2b_eligible,b2c_eligible,stock').eq('is_active', true);
+    var q = db.from('products_catalog').select('id,sku,name,description,image_url,mrp,dp,bv_b2b,bv_b2c,b2b_eligible,b2c_eligible,stock').eq('is_active', true);
     if (plan == 'B2B') q = q.eq('b2b_eligible', true);
     if (plan == 'B2C') q = q.eq('b2c_eligible', true);
-    return List<Json>.from(await q.order('sort'));
+    final rows = List<Json>.from(await q.order('sort'));
+    return [
+      for (final r in rows)
+        {
+          ...r,
+          'price': plan == 'B2C' ? r['mrp'] : r['dp'],
+          'bv': plan == 'B2C' ? r['bv_b2c'] : r['bv_b2b'],
+        }
+    ];
   }
+
+  static Future<Json> planOverview() async => Json.from(await _rpc('plan_overview'));
 
   static Future<List<Json>> banners() async => List<Json>.from(await db.from('banners').select().eq('is_active', true).order('sort'));
 

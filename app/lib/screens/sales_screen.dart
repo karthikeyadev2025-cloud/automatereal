@@ -62,10 +62,9 @@ class _SalesScreenState extends State<SalesScreen> {
 
   double get _subtotal => _qty.entries.fold(0, (s, e) => s + toD(_products!.firstWhere((p) => p['id'] == e.key)['price']) * e.value);
   double get _bv => _qty.entries.fold(0, (s, e) => s + toD(_products!.firstWhere((p) => p['id'] == e.key)['bv']) * e.value);
+  double get _mrp => _qty.entries.fold(0, (s, e) => s + toD(_products!.firstWhere((p) => p['id'] == e.key)['mrp']) * e.value);
 
   Future<void> _checkout() async {
-    final sales = Json.from(_dash!['sales']);
-    final benefit = _plan == 'B2B' ? toD(sales['first_purchase_benefit']) : 0.0;
     final result = await showModalBottomSheet<Json>(
       context: context,
       isScrollControlled: true,
@@ -74,8 +73,8 @@ class _SalesScreenState extends State<SalesScreen> {
       builder: (_) => _CheckoutSheet(
         plan: _plan,
         subtotal: _subtotal,
+        mrpTotal: _mrp,
         bv: _bv,
-        benefitPercent: benefit,
         submit: (customer, payment) => Api.createOrder(
           plan: _plan,
           items: _qty.entries.where((e) => e.value > 0).map((e) => {'product_id': e.key, 'qty': e.value}).toList(),
@@ -171,8 +170,11 @@ class _SalesScreenState extends State<SalesScreen> {
                 const SizedBox(height: 8),
                 KV('Next eligible sale', '${sales['next_plan']} Plan'),
                 KV('Sales access', access ? 'Active' : 'Inactive'),
-                if (toD(sales['first_purchase_benefit']) > 0)
-                  KV('B2B Plan first purchase benefit', '${bv(sales['first_purchase_benefit'])}%'),
+                KV('B2B self discount (DP)', '${bv(sales['self_discount'])}% off MRP'),
+                if (plans.contains('B2C')) ...[
+                  KV('B2C retail margin', '${bv(sales['retail_margin'])}%'),
+                  KV('B2C personal commission + demo', '${bv(sales['personal_commission'])}% + ${bv(sales['demo_expense'])}% of BV'),
+                ],
               ]),
             ),
             SectionCard(
@@ -182,7 +184,9 @@ class _SalesScreenState extends State<SalesScreen> {
                 SizedBox(height: 12),
                 Text('Only products eligible for this plan appear here.', style: TextStyle(fontSize: 15.5)),
                 SizedBox(height: 8),
-                Text('Your first sale must be under the B2B Plan. B2C sales unlock after it is confirmed.', style: TextStyle(fontSize: 15.5)),
+                Text('B2B: you buy at DP for your business. B2C: your customer pays MRP and you earn retail margin and commission.', style: TextStyle(fontSize: 15.5)),
+                SizedBox(height: 8),
+                Text('Your first purchase must be under the B2B Plan. B2C sales unlock after it is confirmed.', style: TextStyle(fontSize: 15.5)),
                 SizedBox(height: 8),
                 Text('Orders are linked to your consultant account automatically.', style: TextStyle(fontSize: 15.5)),
               ]),
@@ -252,6 +256,7 @@ class _ProductRow extends StatelessWidget {
             Text(p['name'], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5)),
             Text('Product #${p['id']} · SKU ${p['sku']}', style: const TextStyle(color: RA.muted, fontSize: 12.5)),
             Text('${inr(p['price'])} incl. GST', style: const TextStyle(color: RA.teal, fontWeight: FontWeight.w700, fontSize: 15)),
+            if (toD(p['mrp']) > toD(p['price'])) Text('MRP ${inr(p['mrp'])}', style: const TextStyle(color: RA.muted, fontSize: 12.5, decoration: TextDecoration.lineThrough)),
             Text('${bv(p['bv'])} BV', style: const TextStyle(color: RA.muted, fontSize: 12.5)),
             if (selected)
               Row(children: [
@@ -280,10 +285,10 @@ class _ProductRow extends StatelessWidget {
 class _CheckoutSheet extends StatefulWidget {
   final String plan;
   final double subtotal;
+  final double mrpTotal;
   final double bv;
-  final double benefitPercent;
   final Future<Json> Function(Json customer, Json payment) submit;
-  const _CheckoutSheet({required this.plan, required this.subtotal, required this.bv, required this.benefitPercent, required this.submit});
+  const _CheckoutSheet({required this.plan, required this.subtotal, required this.mrpTotal, required this.bv, required this.submit});
 
   @override
   State<_CheckoutSheet> createState() => _CheckoutSheetState();
@@ -317,7 +322,7 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final discount = widget.subtotal * widget.benefitPercent / 100;
+    final discount = widget.mrpTotal - widget.subtotal;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SafeArea(
@@ -349,9 +354,9 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
             const SizedBox(height: 12),
             TextFormField(controller: _ref, decoration: const InputDecoration(labelText: 'Payment reference / UTR (optional)')),
             const SizedBox(height: 18),
-            KV('Subtotal', inr(widget.subtotal), bold: false),
-            if (discount > 0) KV('First purchase benefit (${bv(widget.benefitPercent)}%)', '− ${inr(discount)}', valueColor: RA.green),
-            KV('Total (incl. GST)', inr(widget.subtotal - discount)),
+            KV('MRP value', inr(widget.mrpTotal), bold: false),
+            if (discount > 0) KV('Self discount (DP)', '− ${inr(discount)}', valueColor: RA.green),
+            KV(widget.plan == 'B2B' ? 'You pay (DP, incl. GST)' : 'Customer pays (MRP, incl. GST)', inr(widget.subtotal)),
             KV('Business volume', '${bv(widget.bv)} BV', valueColor: RA.teal),
             const SizedBox(height: 14),
             FilledButton(onPressed: _busy ? null : _place, child: Text(_busy ? 'Placing order…' : 'Place ${widget.plan} order')),

@@ -154,3 +154,12 @@ input.sm, select.sm { padding: 5px 8px; font-size: .85rem; margin-top: 4px; }
   .setting { grid-template-columns: 1fr; gap: 6px; }
   .login { grid-template-columns: 1fr; } .login-art { display: none; }
 }
+
+.switch { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.switch input { width: 20px; height: 20px; accent-color: var(--teal); }
+.unit-input { display: flex; align-items: center; gap: 6px; }
+.unit-input span { color: var(--muted); font-weight: 600; }
+.mini-grid { display: grid; gap: 8px; }
+.rows-editor { display: grid; gap: 8px; }
+.rows-editor td { padding: 4px 6px; }
+.setting small { display: block; margin-top: 2px; font-weight: 400; }

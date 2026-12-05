@@ -13,8 +13,8 @@ export type Col = {
   hint?: string;
 };
 
-export function CrudTable({ table, cols, order = 'id', title, defaults = {}, pk = 'id' }: {
-  table: string; cols: Col[]; order?: string; title: string; defaults?: Record<string, unknown>; pk?: string;
+export function CrudTable({ table, cols, order = 'id', title, defaults = {}, pk = 'id', onSaved }: {
+  table: string; cols: Col[]; order?: string; title: string; defaults?: Record<string, unknown>; pk?: string; onSaved?: () => void;
 }) {
   const { data, loading, error, reload } = useLoad(async () => {
     const { data, error } = await supabase.from(table).select('*').order(order);
@@ -38,7 +38,7 @@ export function CrudTable({ table, cols, order = 'id', title, defaults = {}, pk 
       const { error } = await q;
       if (error) throw error;
     }, 'Saved');
-    if (ok) { setEdit(null); reload(); }
+    if (ok) { setEdit(null); reload(); onSaved?.(); }
   }
 
   async function upload(key: string, file: File) {

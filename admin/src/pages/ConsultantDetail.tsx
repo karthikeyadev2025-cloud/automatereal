@@ -88,13 +88,15 @@ export default function ConsultantDetail() {
               </Card>
             </div>
 
+            <PlanCard id={id!} d={d} onChange={reload} />
+
             <div className="grid-2">
               <Card title="BV">
                 <table className="table">
-                  <thead><tr><th></th><th className="r">This week</th><th className="r">Lifetime</th></tr></thead>
+                  <thead><tr><th></th><th className="r">This week</th><th className="r">This month</th><th className="r">Lifetime</th></tr></thead>
                   <tbody>
                     {[['Personal B2B', 'personal_b2b'], ['Team A', 'team_a'], ['Team B', 'team_b'], ['Personal B2C', 'personal_b2c'], ['B2C team', 'b2c_team']].map(([l, key]) => (
-                      <tr key={key}><td>{l}</td><td className="r">{num(d.week[key])}</td><td className="r">{num(d.lifetime[key])}</td></tr>
+                      <tr key={key}><td>{l}</td><td className="r">{num(d.week[key])}</td><td className="r">{num(d.month?.[key])}</td><td className="r">{num(d.lifetime[key])}</td></tr>
                     ))}
                   </tbody>
                 </table>
@@ -153,5 +155,32 @@ export default function ConsultantDetail() {
         </div>
       </Modal>
     </Page>
+  );
+}
+
+function PlanCard({ id, d, onChange }: { id: string; d: any; onChange: () => void }) {
+  const { run, busy } = useAction();
+  const { data: ranks } = useLoad(async () => (await supabase.from('ranks').select('id,name,percent').order('sort')).data ?? []);
+  const c = d.consultant;
+  return (
+    <Card title="Plan status">
+      <div className="grid-2">
+        <div className="kv">
+          <div><span>Rank</span><b>{d.rank ? `${d.rank.name} · ${d.rank.percent}%` : 'No rank yet'}</b></div>
+          <div><span>Matching bonus</span><b>{d.matching.percent}% <span className="muted small">({d.matching.counted} counted directs: A {d.matching.a} / B {d.matching.b})</span></b></div>
+          <div><span>Experience centre</span><b>{c.is_experience_centre ? 'Yes, shares the experience pool' : 'No'}</b></div>
+        </div>
+        <div className="form-grid">
+          <label className="field"><span>Set rank manually</span>
+            <select disabled={busy} value={c.rank_id ?? ''} onChange={(e) => run(() => rpc('admin_set_rank', { p_consultant: id, p_rank: e.target.value ? Number(e.target.value) : null }), 'Rank updated').then(onChange)}>
+              <option value="">No rank</option>
+              {(ranks ?? []).map((r: any) => <option key={r.id} value={r.id}>{r.name} ({r.percent}%)</option>)}
+            </select>
+          </label>
+          <label className="check"><input type="checkbox" disabled={busy} checked={!!c.is_experience_centre}
+            onChange={(e) => run(() => rpc('admin_set_experience_centre', { p_consultant: id, p_on: e.target.checked }), 'Updated').then(onChange)} /> Runs an Experience Centre</label>
+        </div>
+      </div>
+    </Card>
   );
 }

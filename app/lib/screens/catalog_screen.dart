@@ -19,7 +19,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   Future<void> _share(Json p) async {
     final text = '${p['name']}\n${p['description'] ?? ''}\n\n'
-        'Price: ${inr(p['price'])} incl. GST${toD(p['mrp']) > toD(p['price']) ? ' (MRP ${inr(p['mrp'])})' : ''}\n\n'
+        'Price: ${inr(p['mrp'])} incl. GST\n\n'
         'Real Automation · Smart homes made in Hyderabad\nCall +91 799 377 5414';
     await SharePlus.instance.share(ShareParams(text: text, subject: p['name']));
   }
@@ -78,7 +78,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 Text(p['name'], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                                 Text('Product #${p['id']} · SKU ${p['sku']}', style: const TextStyle(color: RA.muted, fontSize: 12.5)),
                                 Text('$_plan Plan eligible', style: const TextStyle(color: RA.teal, fontWeight: FontWeight.w600, fontSize: 13)),
-                                Text('${inr(p['price'])} incl. GST', style: const TextStyle(color: RA.teal, fontWeight: FontWeight.w700)),
+                                Text(_plan == 'B2B' ? 'DP ${inr(p['price'])} · MRP ${inr(p['mrp'])}' : 'MRP ${inr(p['mrp'])} incl. GST', style: const TextStyle(color: RA.teal, fontWeight: FontWeight.w700)),
                                 Text('${bv(p['bv'])} BV', style: const TextStyle(color: RA.muted, fontSize: 12.5)),
                               ]),
                             ),

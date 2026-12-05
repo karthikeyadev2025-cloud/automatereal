@@ -87,7 +87,7 @@ function OrderModal({ order: o, onClose, onChanged }: { order: any; onClose: () 
       <div className="grid-2">
         <div className="kv">
           <div><span>Status</span><b><Badge value={o.status} /></b></div>
-          <div><span>Plan</span><b>{o.plan}{o.is_first_b2b ? ' · first B2B (benefit applied)' : ''}</b></div>
+          <div><span>Plan</span><b>{o.plan}{o.is_first_b2b ? ' · first B2B purchase' : ''}</b></div>
           <div><span>Consultant</span><b>{o.consultant?.full_name} ({o.consultant?.code})</b></div>
           <div><span>Customer</span><b>{o.customer_name} · {o.customer_phone}</b></div>
           <div><span>Address</span><b>{o.customer_address ?? '—'}</b></div>
@@ -100,8 +100,8 @@ function OrderModal({ order: o, onClose, onChanged }: { order: any; onClose: () 
               {o.items.map((i: any) => (
                 <tr key={i.id}><td>{i.name}<div className="muted small">{i.sku} × {i.qty}</div></td><td className="r">{inr(i.line_total)}<div className="muted small">{num(i.line_bv)} BV</div></td></tr>
               ))}
-              <tr><td>Subtotal</td><td className="r">{inr(o.subtotal)}</td></tr>
-              {Number(o.discount) > 0 && <tr><td>First purchase benefit</td><td className="r">−{inr(o.discount)}</td></tr>}
+              <tr><td>MRP value</td><td className="r">{inr(o.subtotal)}</td></tr>
+              {Number(o.discount) > 0 && <tr><td>Self discount (MRP − DP)</td><td className="r">−{inr(o.discount)}</td></tr>}
               <tr><td><b>Total (incl. GST)</b></td><td className="r"><b>{inr(o.total)}</b></td></tr>
               <tr><td className="muted">Taxable value</td><td className="r muted">{inr(o.taxable_value)}</td></tr>
               <tr><td><b>Total BV</b></td><td className="r"><b>{num(o.total_bv)}</b></td></tr>
@@ -137,7 +137,7 @@ function CreateOrder({ onClose, onDone }: { onClose: () => void; onDone: () => v
   const [cust, setCust] = useState({ name: '', phone: '', address: '', gstin: '' });
   const [pay, setPay] = useState({ mode: 'UPI', ref: '' });
   const [key] = useState(() => crypto.randomUUID());
-  const { data: products } = useLoad(async () => (await supabase.from('products').select('*').eq('is_active', true).order('sort')).data ?? []);
+  const { data: products } = useLoad(async () => (await supabase.from('products_catalog').select('*').eq('is_active', true).order('sort')).data ?? []);
 
   async function lookup() {
     const { data } = await supabase.from('consultants').select('id,full_name,code,status,first_b2b_at').eq('code', code.trim().toUpperCase()).maybeSingle();
@@ -147,7 +147,7 @@ function CreateOrder({ onClose, onDone }: { onClose: () => void; onDone: () => v
 
   const list = (products ?? []).filter((p: any) => (plan === 'B2B' ? p.b2b_eligible : p.b2c_eligible));
   const items = Object.entries(qty).filter(([, n]) => n > 0).map(([id, n]) => ({ product_id: Number(id), qty: n }));
-  const total = items.reduce((s, i) => s + Number(list.find((p: any) => p.id === i.product_id)?.price ?? 0) * i.qty, 0);
+  const total = items.reduce((s, i) => s + Number((plan === 'B2B' ? list.find((p: any) => p.id === i.product_id)?.dp : list.find((p: any) => p.id === i.product_id)?.mrp) ?? 0) * i.qty, 0);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -177,7 +177,7 @@ function CreateOrder({ onClose, onDone }: { onClose: () => void; onDone: () => v
             <div className="pick-list">
               {list.map((p: any) => (
                 <div key={p.id} className="pick">
-                  <div><b>{p.name}</b><div className="muted small">{p.sku} · {inr(p.price)} · {num(p.bv)} BV</div></div>
+                  <div><b>{p.name}</b><div className="muted small">{p.sku} · {inr(plan === 'B2B' ? p.dp : p.mrp)} · {num(plan === 'B2B' ? p.bv_b2b : p.bv_b2c)} BV</div></div>
                   <input type="number" min={0} value={qty[p.id] ?? 0} onChange={(e) => setQty({ ...qty, [p.id]: Number(e.target.value) })} />
                 </div>
               ))}
@@ -191,7 +191,7 @@ function CreateOrder({ onClose, onDone }: { onClose: () => void; onDone: () => v
               <Field label="Payment reference"><input value={pay.ref} onChange={(e) => setPay({ ...pay, ref: e.target.value })} /></Field>
             </div>
             <div className="form-actions">
-              <span className="muted">Before benefit: <b>{inr(total)}</b></span>
+              <span className="muted">Total: <b>{inr(total)}</b> ({plan === 'B2B' ? 'DP' : 'MRP'})</span>
               <button className="btn" disabled={busy || !items.length}>Create order</button>
             </div>
           </>

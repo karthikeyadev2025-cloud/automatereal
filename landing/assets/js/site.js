@@ -44,14 +44,14 @@
 
   // products: live from the catalogue, static list as fallback
   const fallback = [
-    { name: 'Smart Touch Switch Board 4 Module', description: 'Glass touch board, 4 switches, works on Wi-Fi and without internet.', image_url: '/img/products/touch-switch.jpg', price: 7999, mrp: 9999 },
-    { name: 'Retrofit Smart Module 4 Channel', description: 'Fits behind your existing switches. No rewiring.', image_url: '/img/products/retrofit.jpg', price: 4299, mrp: 5499 },
-    { name: 'Smart Touch Screen Panel 7"', description: 'Control lights, fans, curtains, AC and scenes from one panel.', image_url: '/img/products/panel.jpg', price: 28999, mrp: 34999 },
-    { name: 'Smart IR Remote', description: 'Control AC, TV and set-top box from your phone.', image_url: '/img/products/ir-remote.jpg', price: 2699, mrp: 3499 },
-    { name: 'RGB Lighting Controller', description: 'Millions of colours, scenes and music sync.', image_url: '/img/products/rgb.jpg', price: 3199, mrp: 3999 },
-    { name: 'Smart Curtain Motor with Track', description: 'Silent motor with app, remote and timer.', image_url: '/img/products/curtain.jpg', price: 19999, mrp: 24999 },
-    { name: 'Smart Gate Controller', description: 'Open and close gates from anywhere.', image_url: '/img/products/gate.jpg', price: 15499, mrp: 18999 },
-    { name: 'Digital Touch Sensor', description: 'Automatic lighting and energy saving.', image_url: '/img/products/sensor.jpg', price: 2299, mrp: 2999 },
+    { name: 'Smart Touch Switch Board 4 Module', description: 'Glass touch board, 4 switches, works on Wi-Fi and without internet.', image_url: '/img/products/touch-switch.jpg', mrp: 9999 },
+    { name: 'Retrofit Smart Module 4 Channel', description: 'Fits behind your existing switches. No rewiring.', image_url: '/img/products/retrofit.jpg', mrp: 5499 },
+    { name: 'Smart Touch Screen Panel 7"', description: 'Control lights, fans, curtains, AC and scenes from one panel.', image_url: '/img/products/panel.jpg', mrp: 34999 },
+    { name: 'Smart IR Remote', description: 'Control AC, TV and set-top box from your phone.', image_url: '/img/products/ir-remote.jpg', mrp: 3499 },
+    { name: 'RGB Lighting Controller', description: 'Millions of colours, scenes and music sync.', image_url: '/img/products/rgb.jpg', mrp: 3999 },
+    { name: 'Smart Curtain Motor with Track', description: 'Silent motor with app, remote and timer.', image_url: '/img/products/curtain.jpg', mrp: 24999 },
+    { name: 'Smart Gate Controller', description: 'Open and close gates from anywhere.', image_url: '/img/products/gate.jpg', mrp: 18999 },
+    { name: 'Digital Touch Sensor', description: 'Automatic lighting and energy saving.', image_url: '/img/products/sensor.jpg', mrp: 2999 },
   ];
   const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
   const img = (u) => !u ? 'assets/img/service-1.jpg' : /^https?:/.test(u) ? u : 'assets' + u;
@@ -64,7 +64,7 @@
         <div>
           <h3>${esc(p.name)}</h3>
           <p>${esc(p.description)}</p>
-          <span class="price">${inr(p.price)}${p.mrp > p.price ? `<s>${inr(p.mrp)}</s>` : ''}</span>
+          <span class="price">${inr(p.mrp)}</span>
         </div>
       </div>`).join('');
     observe();
@@ -73,7 +73,7 @@
   async function loadProducts() {
     if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) return renderProducts(fallback);
     try {
-      const r = await fetch(`${cfg.SUPABASE_URL}/rest/v1/products?select=name,description,image_url,price,mrp&is_active=eq.true&order=sort`, {
+      const r = await fetch(`${cfg.SUPABASE_URL}/rest/v1/products_catalog?select=name,description,image_url,mrp&is_active=eq.true&order=sort`, {
         headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: `Bearer ${cfg.SUPABASE_ANON_KEY}` },
       });
       const data = await r.json();

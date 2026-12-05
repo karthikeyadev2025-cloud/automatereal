@@ -12,7 +12,7 @@ export default function Closings() {
   const { data, loading, error, reload } = useLoad(async () => (await supabase.from('weekly_closings').select('*').order('week_start', { ascending: false }).limit(52)).data ?? []);
 
   return (
-    <Page title="Weekly closing" sub="Monday to Sunday. Matches Team A against Team B (with carry forward) and credits team matching income. Runs automatically every Monday 00:30 IST.">
+    <Page title="Weekly matching" sub="Monday to Sunday. Matches Team A against Team B (with carry forward) at 8 / 10 / 12% by number of direct sponsors. Runs automatically every Monday 00:30 IST.">
       <Card title="Close a week manually">
         <div className="row gap end">
           <Field label="Week starting (Monday)"><input type="date" value={week} onChange={(e) => setWeek(mondayOf(new Date(e.target.value)))} /></Field>

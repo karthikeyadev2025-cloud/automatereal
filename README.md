@@ -14,31 +14,39 @@ All three front ends talk to one Supabase project. Every money and BV decision (
 
 ---
 
-## How the business plan works
+## How the business plan works (Hybrid Plan)
 
-**Joining.** A consultant registers with a sponsor's consultant ID. They are placed in the sponsor's binary tree on Team A or Team B (their choice, the sponsor's preference, or the weaker team). If that spot is taken they spill down the outer edge of that team. New accounts are `pending` until KYC is approved.
+Every number below is a starting value in **Admin → Compensation plan**, **Ranks** and **Rewards**. Nothing is hard-coded.
 
-**Plans.** The first sale must be a **B2B Plan** sale and gets the **first purchase benefit** (15% default). After that first B2B sale is confirmed, B2C sales unlock.
+**Joining.** A consultant registers with a sponsor's ID and is placed in the binary tree on Team A, Team B or the weaker team (spill-over down the outer edge). Accounts are `pending` until KYC is approved. The first purchase must be B2B; until then earnings wait in the qualification wallet.
 
-**Orders.** A consultant creates an order in the app (POS). It stays `pending` until the company confirms payment in the admin panel. Confirming posts:
-- Personal BV to the seller.
-- B2B: the order BV to every upline in the binary tree, on the team (A or B) the seller sits in.
-- B2C: B2C level income up the sponsor line (5/3/2/1/1% default).
-- Direct product sale earning to the seller (10% B2B / 12% B2C of taxable value).
+**Orders.** Consultants create orders in the app; the company confirms payment in the admin panel, which posts BV and earnings.
 
-**Qualification wallet.** Earnings of a consultant who has not done a first B2B sale are `reserved`. They move to confirmed automatically when the first B2B sale is confirmed.
+### B2B: business purchase (binary)
+- **Self discount 15%**: B2B price is DP = MRP − 15% (or a fixed DP per product).
+- **BV = 50% of DP after GST** (or a fixed BV per product). BV goes to every upline in the binary tree on the buyer's side.
+- **Referral 10% of BV** to the direct sponsor (every B2B purchase, or first only).
+- **Weekly matching** (Monday 00:30 IST): smaller team (week BV + carry forward) × **8% with 2 direct sponsors, 10% with 4, 12% with 6+**. The leftover carries forward. Without 2 counted directs there is no matching and everything stays in carry forward. Directs count only after their own B2B purchase (setting). Optional: require a direct on both teams, weekly cap, carry limit.
 
-**Weekly closing** (Monday 00:30 IST, automatic). For every consultant: Team A (week + carry) vs Team B (week + carry). Matched = the smaller side. Income = matched × 10%, capped at Rs 50,000/week. The unmatched remainder carries forward. Matched BV adds to lifetime matched BV.
+### B2C: customer sale at MRP
+- **B2C BV = 5% of MRP after GST** (or fixed per product). Example ₹1 lakh MRP → ~4,250 BV.
+- Seller earns **retail margin 15%** of the sale after GST, **personal commission 20%** of BV and **demo expenses 3%** of BV, instantly.
+- **Rank difference income**: TM 3%, Sr TM 6%, DM 9%, Sr DM 12%, AM 15%, RM 18%, Director 21%, Area Director 24% of B2C BV. Each person in the sponsor line earns their % minus the highest % already paid below them. TM needs 1,25,000 personal + team B2C BV in 3 months; set the targets for the other ranks in **Ranks**. Ranks are checked at every monthly closing (or with "Recalculate ranks now") and kept once achieved.
+- **Performance bonus** (monthly): extra 2/4/6/8/10/12% on the month's personal B2C BV, slab picked from the last 2 months' cumulative BV (25k/50k/75k/1L/1.25L/1.5L).
+- **Royalty pool**: 10% of the month's total company BV, shared equally by Director and above.
+- **Experience centre pool**: 10% of the month's B2C BV, shared equally by consultants marked as Experience Centre.
+- Monthly closing runs on the 2nd at 00:45 IST (**Admin → Monthly Closing** to run by hand).
 
-**Rewards.** Achievements qualify on lifetime matched BV. Admin approves → cash reward credited.
+### Fixed incentives (lifetime matched BV)
+- 3 lakh → ₹40,000 worth kit. 30 lakh → ₹2 lakh car down payment. House Fund is added but switched off until you define it.
+- After the car down payment is approved: monthly **EMI support** from the month's matched BV: 2.25L → ₹15,000, 4.5L → ₹30,000, 6.5L → ₹45,000, for up to 60 months (claims created on the 2nd, admin approves).
 
-**EMI benefits.** Unlock when the **Car Down Payment** achievement (30,00,000 BV) is approved. On the 2nd of every month a claim is created from last month's matched BV (2,25,000 BV → Rs 15,000, 4,50,000 → Rs 30,000, 6,50,000 → Rs 45,000), max 60 claims. Admin approves → credited.
+### Payouts
+Admin creates a batch → every KYC-verified consultant with confirmed balance ≥ ₹500, TDS 2% deducted → approve → bank CSV → mark paid with UTR.
 
-**Payouts.** Admin creates a batch → every KYC-verified consultant with a confirmed balance ≥ Rs 500 is included, TDS (2%) and charges deducted → approve → download bank file → mark each transfer paid with the UTR.
+**Returns** back the BV out in the current week, reverse unpaid earnings and recover paid ones by a negative adjustment.
 
-**Returns.** Returning a confirmed order backs the BV out in the current week and reverses unpaid earnings; already-paid earnings are recovered through a negative adjustment.
-
-Every percentage, cap, slab and reward is editable in **Admin → Settings / Rewards**. The starting values are placeholders, set your real plan before launch. Products in `seed.sql` use placeholder prices and BV.
+Products in `seed.sql` have placeholder MRPs. GST is per product (18% default); your hand-written example used about 5%, so set the right rate on each product.
 
 ---
 
@@ -50,6 +58,7 @@ Every percentage, cap, slab and reward is editable in **Admin → Settings / Rew
    - `supabase/migrations/20261203000001_schema.sql`
    - `supabase/migrations/20261203000002_engine.sql`
    - `supabase/migrations/20261203000003_settings_and_cron.sql`
+   - `supabase/migrations/20261205000004_hybrid_plan.sql`
    - `supabase/seed.sql`
 4. Authentication → Providers → Email: keep enabled. Turn **Confirm email** off if you want consultants to sign in right after registering.
 5. Authentication → URL configuration: set Site URL to your admin URL.
@@ -84,7 +93,7 @@ npm run build             # production build in dist/
 ```
 Deploy `admin/` to Vercel (framework: Vite, env vars as above). `vercel.json` already handles page refreshes. Suggested domain: `admin.realautomation.in`.
 
-Pages: Dashboard · Consultants (search, filters, KYC review with documents, activate/suspend, manual adjustment) · Genealogy (binary tree, 6 levels at a time) · Orders (confirm payment, cancel, return, create for a consultant, CSV) · Products / categories / app banners · Leads · Weekly Closing (run + per-consultant detail + CSV) · Payouts (batches, bank CSV, UTR) · EMI Claims · Rewards (approve/deliver, edit achievements and EMI slabs) · Notifications (push to one or all) · Settings (compensation plan) · Staff (roles) · Audit Log.
+Pages: Dashboard · Consultants (search, filters, KYC review with documents, activate/suspend, rank, experience centre, manual adjustment) · Genealogy (binary tree, 6 levels at a time) · Orders (confirm payment, cancel, return, create for a consultant, CSV) · Products (MRP, DP, BV per plan) / categories / app banners · Leads · Compensation Plan (every % and slab) · Ranks · Weekly Matching · Monthly Closing · Payouts (batches, bank CSV, UTR) · EMI Claims · Rewards (kit, car, house fund, EMI slabs) · Notifications · Staff (roles) · Audit Log.
 
 ---
 

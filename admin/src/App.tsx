@@ -16,6 +16,8 @@ import Rewards from './pages/Rewards';
 import Leads from './pages/Leads';
 import Notifications from './pages/Notifications';
 import Settings from './pages/Settings';
+import Ranks from './pages/Ranks';
+import MonthlyClosing from './pages/MonthlyClosing';
 import Staff from './pages/Staff';
 import AuditLog from './pages/AuditLog';
 
@@ -23,8 +25,8 @@ const nav = [
   { group: 'Overview', items: [['/', 'Dashboard', '◧']] },
   { group: 'Network', items: [['/consultants', 'Consultants', '👥'], ['/genealogy', 'Genealogy', '🌳']] },
   { group: 'Business', items: [['/orders', 'Orders', '🧾'], ['/products', 'Products', '📦'], ['/leads', 'Leads', '📨']] },
-  { group: 'Compensation', items: [['/closings', 'Weekly Closing', '📅'], ['/payouts', 'Payouts', '💸'], ['/emi', 'EMI Claims', '🚗'], ['/rewards', 'Rewards', '🏆']] },
-  { group: 'System', items: [['/notifications', 'Notifications', '🔔'], ['/settings', 'Settings', '⚙'], ['/staff', 'Staff', '🛡'], ['/audit', 'Audit Log', '📜']] },
+  { group: 'Compensation', items: [['/settings', 'Compensation Plan', '⚙'], ['/ranks', 'Ranks', '🎖'], ['/closings', 'Weekly Matching', '📅'], ['/monthly', 'Monthly Closing', '🗓'], ['/payouts', 'Payouts', '💸'], ['/emi', 'EMI Claims', '🚗'], ['/rewards', 'Rewards', '🏆']] },
+  { group: 'System', items: [['/notifications', 'Notifications', '🔔'], ['/staff', 'Staff', '🛡'], ['/audit', 'Audit Log', '📜']] },
 ] as const;
 
 export default function App() {
@@ -87,6 +89,8 @@ export default function App() {
           <Route path="/leads" element={<Leads />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/ranks" element={<Ranks />} />
+          <Route path="/monthly" element={<MonthlyClosing />} />
           <Route path="/staff" element={<Staff />} />
           <Route path="/audit" element={<AuditLog />} />
           <Route path="*" element={<Navigate to="/" />} />
