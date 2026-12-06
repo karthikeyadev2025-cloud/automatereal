@@ -3,8 +3,10 @@ import { rpc, supabase } from '../lib/supabase';
 import { num } from '../lib/format';
 import { Card, Loadable, Page, useAction, useLoad } from '../components/ui';
 import { CrudTable } from '../components/CrudTable';
+import { useAuth } from '../lib/auth';
 
 export default function Ranks() {
+  const ro = useAuth().admin?.role !== 'super_admin';
   const { run, busy } = useAction();
   const { data, loading, error, reload } = useLoad(async () => {
     const { data } = await supabase.from('consultants').select('rank_id, ranks:rank_id(name,percent,sort)').not('rank_id', 'is', null);
@@ -27,7 +29,7 @@ export default function Ranks() {
       }).then(reload)}>Recalculate ranks now</button>}
     >
       <Card>
-        <CrudTable table="ranks" title="Rank" order="sort" defaults={{ window_months: 3, is_active: true }} cols={[
+        <CrudTable readOnly={ro} table="ranks" title="Rank" order="sort" defaults={{ window_months: 3, is_active: true }} cols={[
           { key: 'sort', label: 'Order', type: 'number', required: true },
           { key: 'code', label: 'Code', required: true, hint: 'Short code, e.g. TM, DIR' },
           { key: 'name', label: 'Name', required: true },

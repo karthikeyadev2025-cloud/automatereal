@@ -4,8 +4,10 @@ import { rpc, supabase } from '../lib/supabase';
 import { date, inr, num } from '../lib/format';
 import { Badge, Card, Empty, Loadable, Page, useAction, useLoad } from '../components/ui';
 import { CrudTable } from '../components/CrudTable';
+import { useAuth } from '../lib/auth';
 
 export default function Rewards() {
+  const ro = useAuth().admin?.role !== 'super_admin';
   const { run, busy } = useAction();
   const [state, setState] = useState('qualified');
   const { data, loading, error, reload } = useLoad(async () => {
@@ -50,7 +52,7 @@ export default function Rewards() {
         </Loadable>
       </Card>
       <Card>
-        <CrudTable table="achievements" title="Achievement" order="sort" defaults={{ is_active: true, reward_amount: 0, sort: 0, is_car_down_payment: false }} cols={[
+        <CrudTable readOnly={ro} table="achievements" title="Achievement" order="sort" defaults={{ is_active: true, reward_amount: 0, sort: 0, is_car_down_payment: false }} cols={[
           { key: 'image_url', label: 'Image', type: 'image' },
           { key: 'title', label: 'Title', required: true },
           { key: 'required_bv', label: 'Lifetime matched BV needed', type: 'number', required: true, render: (r) => num(r.required_bv) },
@@ -63,7 +65,7 @@ export default function Rewards() {
         ]} />
       </Card>
       <Card>
-        <CrudTable table="emi_slabs" title="EMI slab" order="required_bv" defaults={{ is_active: true }} cols={[
+        <CrudTable readOnly={ro} table="emi_slabs" title="EMI slab" order="required_bv" defaults={{ is_active: true }} cols={[
           { key: 'title', label: 'Title', required: true },
           { key: 'required_bv', label: 'Monthly matched BV needed', type: 'number', required: true, render: (r) => num(r.required_bv) },
           { key: 'amount', label: 'EMI support (Rs)', type: 'number', required: true, render: (r) => inr(r.amount) },

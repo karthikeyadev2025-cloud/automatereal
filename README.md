@@ -16,7 +16,9 @@ All three front ends talk to one Supabase project. Every money and BV decision (
 
 ## How the business plan works (Hybrid Plan)
 
-Every number below is a starting value in **Admin → Compensation plan**, **Ranks** and **Rewards**. Nothing is hard-coded.
+Every number below is a starting value in **Admin → Compensation plan**, **Ranks**, **Rewards** and **Products**. Nothing is hard-coded, and only a **super admin** can change prices, DP, BV ratios, plan percentages, ranks, rewards and EMI slabs (enforced in the database; other staff roles see them read-only). Every price change is written to the audit log.
+
+**Per product:** MRP and GST, then DP = fixed DP, else the product's DP discount %, else the plan's 15%. B2B BV = fixed BV, else the product's BV % of DP after GST, else the plan's 50%. B2C BV = fixed BV, else the product's BV % of MRP after GST, else the plan's 5%.
 
 **Joining.** A consultant registers with a sponsor's ID and is placed in the binary tree on Team A, Team B or the weaker team (spill-over down the outer edge). Accounts are `pending` until KYC is approved. The first purchase must be B2B; until then earnings wait in the qualification wallet.
 
@@ -59,6 +61,7 @@ Products in `seed.sql` have placeholder MRPs. GST is per product (18% default); 
    - `supabase/migrations/20261203000002_engine.sql`
    - `supabase/migrations/20261203000003_settings_and_cron.sql`
    - `supabase/migrations/20261205000004_hybrid_plan.sql`
+   - `supabase/migrations/20261206000005_super_admin_pricing.sql`
    - `supabase/seed.sql`
 4. Authentication → Providers → Email: keep enabled. Turn **Confirm email** off if you want consultants to sign in right after registering.
 5. Authentication → URL configuration: set Site URL to your admin URL.

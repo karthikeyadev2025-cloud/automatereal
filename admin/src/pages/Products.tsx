@@ -1,22 +1,26 @@
 import { supabase } from '../lib/supabase';
 import { inr, num } from '../lib/format';
 import { Card, Page, useLoad } from '../components/ui';
+import { useAuth } from '../lib/auth';
 import { CrudTable } from '../components/CrudTable';
 
 export default function Products() {
+  const ro = useAuth().admin?.role !== 'super_admin';
   const { data: cats } = useLoad(async () => (await supabase.from('product_categories').select('*').order('sort')).data ?? []);
   const { data: eff, reload } = useLoad(async () => {
-    const { data } = await supabase.from('products_catalog').select('id,dp,bv_b2b,bv_b2c');
+    const { data } = await supabase.from('products_catalog').select('id,dp,bv_b2b,bv_b2c,dp_discount_effective');
     return Object.fromEntries((data ?? []).map((p: any) => [p.id, p]));
   });
   const catOpts = (cats ?? []).map((c: any) => ({ value: c.id, label: c.name }));
   const e = (r: any) => eff?.[r.id] ?? {};
-  const auto = (fixed: unknown) => (fixed == null ? <div className="muted small">from plan %</div> : <div className="muted small">fixed</div>);
+  const how = (fixed: unknown, pct: unknown, unit: string) =>
+    <div className="muted small">{fixed != null ? 'fixed value' : pct != null ? `product ${pct}% ${unit}` : `plan % ${unit}`}</div>;
 
   return (
-    <Page title="Products" sub="MRP is the customer price (B2C). DP is the consultant price (B2B). Leave DP or BV empty to follow the plan percentages in Compensation plan.">
+    <Page title="Products" sub="MRP is the customer price (B2C), DP the consultant price (B2B). For each product: fixed value, else product %, else plan % from Compensation plan. Only a super admin can change prices.">
       <Card>
         <CrudTable
+          readOnly={ro}
           table="products"
           title="Product"
           order="sort"
@@ -28,10 +32,13 @@ export default function Products() {
             { key: 'sku', label: 'SKU', required: true, hideInTable: true },
             { key: 'category_id', label: 'Category', type: 'select', options: catOpts, render: (r) => catOpts.find((c) => c.value === r.category_id)?.label ?? '—' },
             { key: 'mrp', label: 'MRP (incl. GST)', type: 'number', required: true, render: (r) => inr(r.mrp) },
-            { key: 'dp', label: 'DP for B2B (optional)', type: 'number', hint: 'Empty = MRP minus self discount %', render: (r) => <>{inr(e(r).dp)}{auto(r.dp)}</> },
+            { key: 'dp_discount_percent', label: 'DP discount % (optional)', type: 'number', hint: 'This product only. Empty = plan self discount %', hideInTable: true },
+            { key: 'dp', label: 'Fixed DP (optional)', type: 'number', hint: 'Overrides every %', render: (r) => <>{inr(e(r).dp)}<div className="muted small">{e(r).dp_discount_effective}% off</div>{how(r.dp, r.dp_discount_percent, 'off MRP')}</> },
             { key: 'gst_rate', label: 'GST %', type: 'number' },
-            { key: 'bv_b2b', label: 'B2B BV (optional)', type: 'number', hint: 'Empty = plan % of DP after GST', render: (r) => <>{num(e(r).bv_b2b)}{auto(r.bv_b2b)}</> },
-            { key: 'bv_b2c', label: 'B2C BV (optional)', type: 'number', hint: 'Empty = plan % of MRP after GST', render: (r) => <>{num(e(r).bv_b2c)}{auto(r.bv_b2c)}</> },
+            { key: 'b2b_bv_percent', label: 'B2B BV % of DP after GST (optional)', type: 'number', hint: 'This product only. Empty = plan %', hideInTable: true },
+            { key: 'bv_b2b', label: 'Fixed B2B BV (optional)', type: 'number', hint: 'Overrides every %', render: (r) => <>{num(e(r).bv_b2b)}{how(r.bv_b2b, r.b2b_bv_percent, 'of DP')}</> },
+            { key: 'b2c_bv_percent', label: 'B2C BV % of MRP after GST (optional)', type: 'number', hint: 'This product only. Empty = plan %', hideInTable: true },
+            { key: 'bv_b2c', label: 'Fixed B2C BV (optional)', type: 'number', hint: 'Overrides every %', render: (r) => <>{num(e(r).bv_b2c)}{how(r.bv_b2c, r.b2c_bv_percent, 'of MRP')}</> },
             { key: 'stock', label: 'Stock', type: 'number', hint: 'Leave empty to not track stock', render: (r) => r.stock ?? '∞' },
             { key: 'b2b_eligible', label: 'B2B', type: 'bool' },
             { key: 'b2c_eligible', label: 'B2C', type: 'bool' },
@@ -42,7 +49,7 @@ export default function Products() {
         />
       </Card>
       <Card>
-        <CrudTable table="product_categories" title="Category" order="sort" cols={[
+        <CrudTable readOnly={ro} table="product_categories" title="Category" order="sort" cols={[
           { key: 'name', label: 'Name', required: true },
           { key: 'sort', label: 'Sort', type: 'number' },
         ]} />

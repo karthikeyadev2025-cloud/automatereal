@@ -13,8 +13,8 @@ export type Col = {
   hint?: string;
 };
 
-export function CrudTable({ table, cols, order = 'id', title, defaults = {}, pk = 'id', onSaved }: {
-  table: string; cols: Col[]; order?: string; title: string; defaults?: Record<string, unknown>; pk?: string; onSaved?: () => void;
+export function CrudTable({ table, cols, order = 'id', title, defaults = {}, pk = 'id', onSaved, readOnly }: {
+  table: string; cols: Col[]; order?: string; title: string; defaults?: Record<string, unknown>; pk?: string; onSaved?: () => void; readOnly?: boolean;
 }) {
   const { data, loading, error, reload } = useLoad(async () => {
     const { data, error } = await supabase.from(table).select('*').order(order);
@@ -53,7 +53,7 @@ export function CrudTable({ table, cols, order = 'id', title, defaults = {}, pk 
 
   return (
     <>
-      <div className="card-head"><h3>{title}</h3><button className="btn sm" onClick={() => setEdit({ ...defaults })}>Add</button></div>
+      <div className="card-head"><h3>{title}</h3>{readOnly ? <span className="muted small">View only · super admin can edit</span> : <button className="btn sm" onClick={() => setEdit({ ...defaults })}>Add</button>}</div>
       <Loadable loading={loading} error={error}>
         {!data?.length ? <Empty /> : (
           <div className="table-wrap">
@@ -67,7 +67,7 @@ export function CrudTable({ table, cols, order = 'id', title, defaults = {}, pk 
                         {c.render ? c.render(r) : c.type === 'bool' ? (r[c.key] ? '✓' : '—') : c.type === 'image' ? (r[c.key] ? <img className="thumb" src={r[c.key]} alt="" /> : '—') : String(r[c.key] ?? '—')}
                       </td>
                     ))}
-                    <td className="r"><button className="btn ghost sm" onClick={() => setEdit({ ...r })}>Edit</button></td>
+                    <td className="r">{!readOnly && <button className="btn ghost sm" onClick={() => setEdit({ ...r })}>Edit</button>}</td>
                   </tr>
                 ))}
               </tbody>

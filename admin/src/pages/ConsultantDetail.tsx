@@ -3,8 +3,10 @@ import { Link, useParams } from 'react-router-dom';
 import { rpc, supabase } from '../lib/supabase';
 import { date, dateTime, inr, label, num } from '../lib/format';
 import { Badge, Card, Field, Loadable, Modal, Page, Stat, useAction, useLoad } from '../components/ui';
+import { useAuth } from '../lib/auth';
 
 export default function ConsultantDetail() {
+  const isSuper = useAuth().admin?.role === 'super_admin';
   const { id } = useParams();
   const { data: d, loading, error, reload } = useLoad(() => rpc('admin_consultant_profile', { p_consultant: id }), [id]);
   const { run, busy } = useAction();
@@ -30,7 +32,7 @@ export default function ConsultantDetail() {
       sub={c ? `${c.code} · joined ${date(c.joined_at)}` : undefined}
       actions={c && <>
         <Link className="btn ghost" to={`/genealogy/${c.id}`}>View team tree</Link>
-        <button className="btn ghost" onClick={() => setAdj(true)}>Add adjustment</button>
+        {isSuper && <button className="btn ghost" onClick={() => setAdj(true)}>Add adjustment</button>}
         {c.status !== 'active' && <button className="btn" disabled={busy} onClick={() => setStatus('active')}>Activate</button>}
         {c.status === 'active' && <button className="btn danger" disabled={busy} onClick={() => confirm('Suspend this consultant? They will lose sales access and payouts.') && setStatus('suspended')}>Suspend</button>}
       </>}
@@ -159,6 +161,7 @@ export default function ConsultantDetail() {
 }
 
 function PlanCard({ id, d, onChange }: { id: string; d: any; onChange: () => void }) {
+  const isSuper = useAuth().admin?.role === 'super_admin';
   const { run, busy } = useAction();
   const { data: ranks } = useLoad(async () => (await supabase.from('ranks').select('id,name,percent').order('sort')).data ?? []);
   const c = d.consultant;
@@ -172,7 +175,7 @@ function PlanCard({ id, d, onChange }: { id: string; d: any; onChange: () => voi
         </div>
         <div className="form-grid">
           <label className="field"><span>Set rank manually</span>
-            <select disabled={busy} value={c.rank_id ?? ''} onChange={(e) => run(() => rpc('admin_set_rank', { p_consultant: id, p_rank: e.target.value ? Number(e.target.value) : null }), 'Rank updated').then(onChange)}>
+            <select disabled={busy || !isSuper} value={c.rank_id ?? ''} onChange={(e) => run(() => rpc('admin_set_rank', { p_consultant: id, p_rank: e.target.value ? Number(e.target.value) : null }), 'Rank updated').then(onChange)}>
               <option value="">No rank</option>
               {(ranks ?? []).map((r: any) => <option key={r.id} value={r.id}>{r.name} ({r.percent}%)</option>)}
             </select>
