@@ -151,3 +151,89 @@
 
   loadProducts();
 })();
+
+// ---------- how it works ----------
+(function () {
+  const flow = document.querySelector('.flow');
+  if (!flow) return;
+  const modes = [...document.querySelectorAll('.mode')];
+  const devs = [...flow.querySelectorAll('.dev')];
+  const cloudWires = [...flow.querySelectorAll('.p-cloud .wire')];
+  const localWire = flow.querySelector('.p-local');
+  const outs = [...flow.querySelectorAll('.outs .wire')];
+  const copy = {
+    app: ['Mobile app', 'Your phone', 'Tap in the Real Automation app. The command travels through a secure cloud to your home Wi-Fi and reaches the smart module, which switches the appliance. Works from the next room or another country.', 'App → Cloud → Wi-Fi → Module', [0, 1, 2, 3, 4]],
+    voice: ['Voice', 'Voice assistant', 'Say "turn on the living room lights" to your phone assistant or smart speaker. The voice command reaches your home through the cloud in about a second.', 'Voice → Cloud → Wi-Fi → Module', [0, 2]],
+    schedule: ['Schedules', 'Schedule', 'Schedules are saved inside the smart module, so the geyser, porch light and pumps switch on time every day, even when the internet is down.', 'Module → Appliance (runs locally)', [1, 2, 4]],
+    sensor: ['Sensors', 'Motion sensor', 'Motion and touch sensors talk to the module directly. Lights come on when you walk in and switch off in empty rooms to save power.', 'Sensor → Module → Appliance (local)', [0]],
+    offline: ['Touch & offline', 'Touch board', 'The glass touch board and remote control the module directly. No internet, no app, no delay. Your home works like a normal home, only smarter.', 'Touch board → Module (no internet needed)', [0, 1, 2, 3]],
+  };
+  let timers = [];
+  const clear = () => { timers.forEach(clearTimeout); timers = []; };
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function play(mode) {
+    clear();
+    const [title, src, desc, path, on] = copy[mode];
+    const isLocal = ['schedule', 'sensor', 'offline'].includes(mode);
+    flow.dataset.mode = mode;
+    flow.dataset.path = isLocal ? 'local' : 'cloud';
+    document.getElementById('srcLabel').textContent = src;
+    document.getElementById('flowTitleText').textContent = title;
+    document.getElementById('flowDesc').textContent = desc;
+    document.getElementById('flowPath').textContent = 'Path: ' + path;
+    flow.classList.add('run');
+    [...cloudWires, localWire, ...outs].forEach((w) => w.classList.remove('live'));
+    devs.forEach((d) => d.classList.remove('on'));
+    const route = isLocal ? [localWire] : cloudWires;
+    const step = reduce ? 0 : 350;
+    route.forEach((w, i) => timers.push(setTimeout(() => w.classList.add('live'), i * step)));
+    const t0 = route.length * step;
+    on.forEach((i, k) => timers.push(setTimeout(() => { outs[i].classList.add('live'); devs[i].classList.add('on'); }, t0 + k * (reduce ? 0 : 220))));
+  }
+
+  modes.forEach((b, i) => {
+    b.addEventListener('click', () => {
+      modes.forEach((x) => x.setAttribute('aria-selected', x === b));
+      play(b.dataset.mode);
+    });
+    b.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const n = modes[(i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : modes.length - 1)) % modes.length];
+      n.focus(); n.click();
+    });
+  });
+  document.getElementById('replay').addEventListener('click', () => play(flow.dataset.mode || 'app'));
+
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver((en) => {
+    if (en[0].isIntersecting) { play('app'); io.disconnect(); }
+  }, { threshold: 0.35 }) : null;
+  io ? io.observe(flow) : play('app');
+})();
+
+// ---------- rooms ----------
+(function () {
+  const tabs = [...document.querySelectorAll('.room-tabs button')];
+  if (!tabs.length) return;
+  const rooms = [
+    { t: 'Living room', img: 'assets/img/about-1.jpg', items: ['Lights, fans and dimmers on glass touch boards', 'TV, AC and set-top box from your phone with the smart IR remote', 'Motorised curtains that open with the morning', 'RGB mood lighting for movies and festivals'], scene: 'Scene "Movie time": curtains close, lights dim to 20%, AC to 24°C.' },
+    { t: 'Bedroom', img: 'assets/img/service-5.jpg', items: ['Switch everything off from bed with one tap', 'Fan speed and AC temperature by voice', 'Night lamp on a motion sensor for safe walks', 'Wake-up schedule that opens curtains slowly'], scene: 'Scene "Good night": all lights off, night lamp on, AC sleep mode.' },
+    { t: 'Kitchen & utility', img: 'assets/img/service-2.jpg', items: ['Geyser on a timer, ready before you wake up', 'Water pump that switches off on schedule', 'Exhaust fan and lights with sensors', 'See from the app if anything was left on'], scene: 'Schedule: geyser 6:00 to 6:30 am every weekday.' },
+    { t: 'Outdoor & gate', img: 'assets/img/service-6.jpg', items: ['Open and close the gate from your phone', 'Porch and garden lights at sunset', 'Alerts when the gate opens', 'Control everything while you travel'], scene: 'Scene "Coming home": gate opens, porch and hall lights turn on.' },
+  ];
+  const img = document.getElementById('roomImg');
+  function show(i) {
+    const r = rooms[i];
+    tabs.forEach((b, j) => b.setAttribute('aria-selected', j === i));
+    img.src = r.img;
+    img.alt = r.t;
+    document.getElementById('roomTitle').textContent = r.t;
+    const ul = document.getElementById('roomList');
+    ul.textContent = '';
+    r.items.forEach((x) => { const li = document.createElement('li'); li.textContent = x; ul.appendChild(li); });
+    document.getElementById('roomScene').textContent = r.scene;
+  }
+  tabs.forEach((b, i) => b.addEventListener('click', () => show(i)));
+  show(0);
+})();
