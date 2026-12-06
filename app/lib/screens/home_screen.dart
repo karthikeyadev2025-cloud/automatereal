@@ -129,6 +129,15 @@ class HomeScreen extends StatelessWidget {
                 ),
 
               Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  _Quick(icon: Icons.add_shopping_cart_rounded, label: 'New sale', onTap: () => context.go('/sales')),
+                  _Quick(icon: Icons.person_add_alt_1_rounded, label: 'Refer', onTap: () => shareReferral(c)),
+                  _Quick(icon: Icons.account_tree_rounded, label: 'My team', onTap: () => context.go('/team')),
+                  _Quick(icon: Icons.workspace_premium_rounded, label: 'Rank & plan', onTap: () => context.push('/rank')),
+                ]),
+              ),
+              Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
                 child: GridView.count(
                   crossAxisCount: 2,
@@ -256,4 +265,32 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Quick extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  const _Quick({required this.icon, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(gradient: RA.navyGradient, borderRadius: BorderRadius.circular(18)),
+                child: Icon(icon, color: RA.tealBright, size: 26),
+              ),
+              const SizedBox(height: 7),
+              Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: RA.navy)),
+            ]),
+          ),
+        ),
+      );
 }

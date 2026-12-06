@@ -21,7 +21,9 @@ import 'screens/plan_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/rewards_screen.dart';
 import 'screens/sales_screen.dart';
+import 'screens/splash_screen.dart';
 import 'screens/team_screen.dart';
+import 'screens/welcome_screen.dart';
 
 class _AuthNotifier extends ChangeNotifier {
   late final StreamSubscription _sub;
@@ -38,16 +40,20 @@ class _AuthNotifier extends ChangeNotifier {
 GoRouter buildRouter() {
   final auth = _AuthNotifier();
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: '/splash',
     refreshListenable: auth,
     redirect: (context, state) {
+      final loc = state.matchedLocation;
+      if (loc == '/splash' || loc == '/welcome') return null;
       final signedIn = Supabase.instance.client.auth.currentSession != null;
-      final onAuth = state.matchedLocation == '/login' || state.matchedLocation == '/register';
+      final onAuth = loc == '/login' || loc == '/register';
       if (!signedIn && !onAuth) return '/login';
       if (signedIn && onAuth) return '/';
       return null;
     },
     routes: [
+      GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, s) => RegisterScreen(sponsor: s.uri.queryParameters['ref'])),
       StatefulShellRoute.indexedStack(

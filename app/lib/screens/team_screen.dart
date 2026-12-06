@@ -19,6 +19,7 @@ class _TeamScreenState extends State<TeamScreen> {
   bool _hasMore = false;
   bool _loading = true;
   bool _loadingMore = false;
+  bool _tree = true;
   Object? _error;
   final _scroll = ScrollController();
 
@@ -145,11 +146,27 @@ class _TeamScreenState extends State<TeamScreen> {
               const Text('Six levels at a time · tap a consultant to explore', style: TextStyle(color: RA.muted)),
             ]),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Row(children: [
+              ChoiceChip(avatar: const Icon(Icons.account_tree_rounded, size: 18), label: const Text('Tree'), selected: _tree, onSelected: (_) => setState(() => _tree = true)),
+              const SizedBox(width: 8),
+              ChoiceChip(avatar: const Icon(Icons.view_list_rounded, size: 18), label: const Text('Levels'), selected: !_tree, onSelected: (_) => setState(() => _tree = false)),
+            ]),
+          ),
           if (_loading) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator(color: RA.teal))),
-          for (final lv in _levels) _Level(level: lv, onTap: (id) => _load(root: id)),
+          if (_tree && !_loading)
+            TeamTreeView(
+              root: i,
+              levels: _levels,
+              onTap: (id) => _load(root: id),
+              onEmpty: (leg) => toast(context, 'Open spot on Team $leg. Share your consultant ID; new members can choose Team $leg when they join.'),
+            ),
+          if (!_tree)
+            for (final lv in _levels) _Level(level: lv, onTap: (id) => _load(root: id)),
           if (_levels.every((l) => toD(l['occupied']) == 0) && !_loading)
             const EmptyView(Icons.group_add_outlined, 'No one below this position yet. Share your consultant ID to grow your team.'),
-          if (_hasMore)
+          if (_hasMore && !_tree)
             Padding(
               padding: const EdgeInsets.all(16),
               child: FilledButton(
@@ -223,4 +240,194 @@ class _Level extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// Visual binary tree: the selected person and three levels below (15 positions).
+class TeamTreeView extends StatefulWidget {
+  final Json root;
+  final List<Json> levels;
+  final ValueChanged<String> onTap;
+  final ValueChanged<String> onEmpty;
+  const TeamTreeView({super.key, required this.root, required this.levels, required this.onTap, required this.onEmpty});
+  @override
+  State<TeamTreeView> createState() => TeamTreeViewState();
+}
+
+class TeamTreeViewState extends State<TeamTreeView> {
+  static const _slot = 96.0;
+  static const _rowH = 128.0;
+  static const _depth = 3;
+  final _sc = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_sc.hasClients) _sc.jumpTo((_sc.position.maxScrollExtent / 2).clamp(0, double.infinity));
+    });
+  }
+
+  @override
+  void dispose() {
+    _sc.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final width = _slot * (1 << _depth) + 16;
+    final byLevel = <int, Map<int, Json>>{};
+    for (final lv in widget.levels) {
+      final l = (lv['level'] as num).toInt();
+      if (l > _depth) continue;
+      byLevel[l] = {for (final m in List<Json>.from(lv['members'])) (m['position'] as num).toInt(): m};
+    }
+
+    Offset at(int level, int pos) {
+      final span = (1 << _depth) / (1 << level);
+      return Offset(8 + (pos - .5) * span * _slot, 44 + level * _rowH);
+    }
+
+    final nodes = <Widget>[];
+    final lines = <(Offset, Offset, bool)>[];
+    nodes.add(_node(at(0, 1), widget.root['name'], widget.root['code'], 'R', filled: true, onTap: null));
+
+    for (var l = 1; l <= _depth; l++) {
+      for (var p = 1; p <= (1 << l); p++) {
+        final parentPos = (p + 1) ~/ 2;
+        final parentFilled = l == 1 || byLevel[l - 1]?[parentPos] != null;
+        if (!parentFilled) continue;
+        final m = byLevel[l]?[p];
+        final leg = m?['leg'] ?? (p <= (1 << l) / 2 ? 'A' : 'B');
+        lines.add((at(l - 1, parentPos), at(l, p), m != null));
+        nodes.add(m == null
+            ? _empty(at(l, p), leg, () => widget.onEmpty(leg))
+            : _node(at(l, p), m['name'], m['code'], leg, filled: true, status: m['status'], onTap: () => widget.onTap(m['id'])));
+      }
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SingleChildScrollView(
+          controller: _sc,
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: SizedBox(
+            width: width,
+            height: 44 + _depth * _rowH + 70,
+            child: Stack(children: [
+              Positioned.fill(child: CustomPaint(painter: _Lines(lines))),
+              ...nodes,
+            ]),
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(20, 4, 20, 0),
+          child: Row(children: [
+            _Legend(color: Color(0xFF3B7DD8), text: 'Team A'),
+            SizedBox(width: 16),
+            _Legend(color: RA.teal, text: 'Team B'),
+            SizedBox(width: 16),
+            Expanded(child: Text('Tap a person to open their team', style: TextStyle(color: RA.muted, fontSize: 12.5))),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  Widget _node(Offset c, String name, String code, String leg, {required bool filled, String? status, VoidCallback? onTap}) {
+    final color = leg == 'R' ? RA.navy : leg == 'A' ? const Color(0xFF3B7DD8) : RA.teal;
+    final initials = name.trim().split(RegExp(r'\s+')).take(2).map((w) => w.isEmpty ? '' : w[0].toUpperCase()).join();
+    return Positioned(
+      left: c.dx - _slot / 2,
+      top: c.dy - 28,
+      width: _slot,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Column(children: [
+          Container(
+            width: leg == 'R' ? 62 : 54,
+            height: leg == 'R' ? 62 : 54,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: leg == 'R' ? RA.navy : Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 3),
+              boxShadow: [BoxShadow(color: color.withValues(alpha: .25), blurRadius: 12, offset: const Offset(0, 4))],
+            ),
+            child: Text(initials, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: leg == 'R' ? Colors.white : color)),
+          ),
+          const SizedBox(height: 6),
+          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+          Text(code, maxLines: 1, style: const TextStyle(color: RA.muted, fontSize: 10.5)),
+          if (status != null && status != 'active')
+            Text(status.toUpperCase(), style: const TextStyle(color: RA.amber, fontSize: 9.5, fontWeight: FontWeight.w700)),
+        ]),
+      ),
+    );
+  }
+
+  Widget _empty(Offset c, String leg, VoidCallback onTap) {
+    final color = leg == 'A' ? const Color(0xFF3B7DD8) : RA.teal;
+    return Positioned(
+      left: c.dx - _slot / 2,
+      top: c.dy - 24,
+      width: _slot,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Column(children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: color.withValues(alpha: .06),
+              border: Border.all(color: color.withValues(alpha: .45), width: 1.5),
+            ),
+            child: Icon(Icons.add_rounded, color: color.withValues(alpha: .7)),
+          ),
+          const SizedBox(height: 6),
+          Text('Open · $leg', style: TextStyle(color: color.withValues(alpha: .8), fontSize: 11.5, fontWeight: FontWeight.w600)),
+        ]),
+      ),
+    );
+  }
+}
+
+class _Lines extends CustomPainter {
+  final List<(Offset, Offset, bool)> lines;
+  _Lines(this.lines);
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final (a, b, filled) in lines) {
+      final p = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = filled ? 2.2 : 1.4
+        ..color = filled ? const Color(0xFFB9C6D3) : const Color(0xFFDCE3EA);
+      final mid = (a.dy + b.dy) / 2;
+      canvas.drawPath(
+        Path()
+          ..moveTo(a.dx, a.dy + 28)
+          ..cubicTo(a.dx, mid, b.dx, mid, b.dx, b.dy - 26),
+        p,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _Lines old) => old.lines != lines;
+}
+
+class _Legend extends StatelessWidget {
+  final Color color;
+  final String text;
+  const _Legend({required this.color, required this.text});
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: color)),
+        const SizedBox(width: 6),
+        Text(text, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+      ]);
 }
