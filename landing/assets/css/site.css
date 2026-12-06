@@ -263,3 +263,4 @@ p { margin: 0 0 1em; }
 }
 
 @media (max-width: 600px) { .footer { padding-bottom: 96px; } }
+.hero-h { font-size: clamp(2rem, 5vw, 3.6rem); font-weight: 700; color: #fff; line-height: 1.2; margin: 0 0 .5em; }
