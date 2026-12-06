@@ -62,6 +62,7 @@ Products in `seed.sql` have placeholder MRPs. GST is per product (18% default); 
    - `supabase/migrations/20261203000003_settings_and_cron.sql`
    - `supabase/migrations/20261205000004_hybrid_plan.sql`
    - `supabase/migrations/20261206000005_super_admin_pricing.sql`
+   - `supabase/migrations/20261206000006_api_grants.sql`
    - `supabase/seed.sql`
 4. Authentication → Providers → Email: keep enabled. Turn **Confirm email** off if you want consultants to sign in right after registering.
 5. Authentication → URL configuration: set Site URL to your admin URL.
