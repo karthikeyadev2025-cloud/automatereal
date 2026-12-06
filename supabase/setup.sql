@@ -2503,3 +2503,8 @@ insert into emi_slabs (title, required_bv, amount) values
   ('EMI Support Rs 30,000', 450000, 30000),
   ('EMI Support Rs 45,000', 650000, 45000)
 on conflict do nothing;
+
+-- ===== super admin (account already created in Authentication)
+insert into admins (user_id, full_name, email, role)
+select id, 'Real Automation Admin', email, 'super_admin' from auth.users where email = 'realautomationofficial@gmail.com'
+on conflict (user_id) do update set role = 'super_admin', is_active = true;
