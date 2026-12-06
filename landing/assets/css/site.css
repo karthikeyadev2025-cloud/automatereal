@@ -140,7 +140,9 @@ p { margin: 0 0 1em; }
 .footer a { display: block; padding: 3px 0; }
 .footer a:hover { color: var(--teal-bright); }
 .footer img { height: 48px; width: auto; margin-bottom: 12px; }
-.copy { border-top: 1px solid rgba(255,255,255,.08); margin-top: 40px; padding-top: 20px; font-size: .85rem; }
+.copy { border-top: 1px solid rgba(255,255,255,.08); margin-top: 40px; padding-top: 20px; font-size: .85rem; display: flex; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; }
+.copy .unit { color: #C9D6E3; letter-spacing: .2px; }
+.copy .unit b { color: var(--teal-bright); font-weight: 600; }
 
 .wa { position: fixed; right: 20px; bottom: 20px; width: 56px; height: 56px; border-radius: 50%; background: #25D366; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.25); z-index: 60; }
 
@@ -259,3 +261,5 @@ p { margin: 0 0 1em; }
 @media (prefers-reduced-motion: reduce) {
   .flow.run .wire.live, .flow .dev.on .spin { animation: none; }
 }
+
+@media (max-width: 600px) { .footer { padding-bottom: 96px; } }
