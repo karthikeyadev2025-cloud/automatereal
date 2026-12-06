@@ -1,7 +1,0 @@
-project_id = "real-automation"
-
-[functions.admin-create-user]
-verify_jwt = true
-
-[functions.send-push]
-verify_jwt = false
