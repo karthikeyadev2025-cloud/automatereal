@@ -14,28 +14,6 @@
   });
   $$('.menu a').forEach((a) => a.addEventListener('click', () => menu.classList.remove('open')));
 
-  // hero slider
-  const slides = $$('.slide');
-  const dots = $('.dots');
-  let idx = 0;
-  let timer;
-  slides.forEach((_, i) => {
-    const b = document.createElement('button');
-    b.setAttribute('role', 'tab');
-    b.setAttribute('aria-label', 'Slide ' + (i + 1));
-    b.addEventListener('click', () => go(i, true));
-    dots.appendChild(b);
-  });
-  function go(i, manual) {
-    slides[idx].classList.remove('is-active');
-    idx = (i + slides.length) % slides.length;
-    slides[idx].classList.add('is-active');
-    $$('button', dots).forEach((d, j) => d.setAttribute('aria-selected', j === idx));
-    if (manual) { clearInterval(timer); timer = setInterval(() => go(idx + 1), 6000); }
-  }
-  go(0);
-  timer = setInterval(() => go(idx + 1), 6000);
-
   // store links
   $$('.store').forEach((a) => {
     const url = a.dataset.store === 'ios' ? cfg.APP_STORE_URL : cfg.PLAY_STORE_URL;
@@ -44,41 +22,103 @@
 
   // products: live from the catalogue, static list as fallback
   const fallback = [
+    { name: "Touch 2 Switch (1 × 2-Way) · 2 Module", description: "2-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/01-touch-2-switch-1-x-2-way.jpg', mrp: 10382 },
+    { name: "Touch 2 Switch (1 × 16A) · 2 Module", description: "2-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/02-touch-2-switch-1-x-16a.jpg', mrp: 12978 },
+    { name: "Touch 2 Switch (2 × 16A) · 2 Module", description: "2-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/03-touch-2-switch-2-x-16a.jpg', mrp: 14158 },
+    { name: "Touch Curtain Switch · 2 Module", description: "2-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/36-touch-curtain-switch.jpg', mrp: 10618 },
+    { name: "Touch 2 Switch + 1 Socket · 4 Module", description: "4-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/04-touch-2-switch-1-socket.jpg', mrp: 13922 },
+    { name: "Touch 2 Switch (1 × 16A) + 1 Socket · 4 Module", description: "4-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/05-touch-2-switch-1-x-16a-1-socket.jpg', mrp: 14040 },
+    { name: "Touch 2 Switch (1 × 16A) + 16A Socket · 4 Module", description: "4-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/06-touch-2-switch-1-x-16a-16a-socket.jpg', mrp: 14278 },
     { name: "Touch 4 Switch · 4 Module", description: "4-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/07-touch-4-switch.jpg', mrp: 17226 },
+    { name: "Touch 4 Switch + 1 Fan Regulator · 4 Module", description: "4-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/08-touch-4-switch-1-fan-regulator.jpg', mrp: 16873 },
+    { name: "Touch 2 Switch + 2 Socket · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/09-touch-2-switch-2-socket.jpg', mrp: 12212 },
+    { name: "Touch 2 Switch (1 × 16A) + 2 Socket (1 × 16A) · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/10-touch-2-switch-1-x-16a-2-socket-1-x-16a.jpg', mrp: 12448 },
+    { name: "Touch 4 Switch + 1 Socket · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/11-touch-4-switch-1-socket.jpg', mrp: 19823 },
+    { name: "Touch 6 Switch · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/12-touch-6-switch.jpg', mrp: 21357 },
     { name: "Touch 8 Switch · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/13-touch-8-switch.jpg', mrp: 22537 },
-    { name: "Touch 8 Switch + 2 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet. Two 4-step fan regulators with slider speed control.", image_url: '/img/products/28-touch-8-switch-2-fan-2-socket.jpg', mrp: 41534 },
+    { name: "Touch 6 Switch + 1 Socket · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/14-touch-6-switch-1-socket.jpg', mrp: 21653 },
+    { name: "Touch 4 Switch + 1 Fan + 1 Socket · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/15-touch-4-switch-1-fan-1-socket.jpg', mrp: 22183 },
+    { name: "Touch 6 Switch + 1 Fan · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/16-touch-6-switch-1-fan.jpg', mrp: 27138 },
+    { name: "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/17-touch-6-switch-1-fan-1-socket.jpg', mrp: 28058 },
+    { name: "Touch 8 Switch + 1 Socket · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/18-touch-8-switch-1-socket.jpg', mrp: 28318 },
+    { name: "Touch 4 Switch + 2 Socket · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/19-touch-4-switch-2-socket.jpg', mrp: 19940 },
+    { name: "Touch 6 Switch + 2 Socket · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/20-touch-6-switch-2-socket.jpg', mrp: 25958 },
+    { name: "Touch 4 Switch + 1 Fan + 1 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/21-touch-4-switch-1-fan-1-socket.jpg', mrp: 24896 },
+    { name: "Touch 4 Switch + 1 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/22-touch-4-switch-1-fan-2-socket.jpg', mrp: 30324 },
+    { name: "Touch 6 Switch + 1 Fan + 1 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/23-touch-6-switch-1-fan-1-socket.jpg', mrp: 29970 },
+    { name: "Touch 6 Switch + 1 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/24-touch-6-switch-1-fan-2-socket.jpg', mrp: 30678 },
+    { name: "Touch 8 Switch + 1 Fan + 1 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/25-touch-8-switch-1-fan-1-socket.jpg', mrp: 39410 },
+    { name: "Touch 8 Switch + 1 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/26-touch-8-switch-1-fan-2-socket.jpg', mrp: 40118 },
+    { name: "Touch 10 Switch + 1 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/27-touch-10-switch-1-fan-2-socket.jpg', mrp: 46018 },
+    { name: "Touch 8 Switch + 2 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/28-touch-8-switch-2-fan-2-socket.jpg', mrp: 41534 },
+    { name: "Touch 12 Switch + 2 Fan · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/29-touch-12-switch-2-fan.jpg', mrp: 52460 },
+    { name: "Touch 6 Switch + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/30-touch-6-switch-2-socket.jpg', mrp: 25722 },
+    { name: "Touch 12 Switch · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/31-touch-12-switch.jpg', mrp: 38230 },
+    { name: "Touch 12 Switch + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/32-touch-12-switch-2-socket.jpg', mrp: 39410 },
+    { name: "Touch 8 Switch + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/33-touch-8-switch-2-socket.jpg', mrp: 27020 },
     { name: "Touch 10 Switch + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/34-touch-10-switch-2-socket.jpg', mrp: 34100 },
-    { name: "Touch 6 Switch + 1 Fan · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet. 4-step fan regulator with slider speed control.", image_url: '/img/products/16-touch-6-switch-1-fan.jpg', mrp: 27138 },
-    { name: "Touch Curtain Switch · 2 Module", description: "2-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet. Open, close and stop for motorised curtains.", image_url: '/img/products/36-touch-curtain-switch.jpg', mrp: 10618 },
-    { name: "IR Remote (20 Switch + 2 Fan + 2 Dimmer)", description: "IR remote for 20 switches, 2 fan regulators and 2 dimmers, with master on/off, child lock and backlight off.", image_url: '/img/products/40-ir-remote-20-switch-2-fan-2-dimmer.jpg', mrp: 826 },
-    { name: "IoT Development Board (4 Switch + 1 Fan, with API)", description: "IoT development board with 4 switch channels and 1 fan regulator, with API access, for developers and", image_url: '/img/products/42-iot-development-board-4-switch-1-fan-with-api.jpg', mrp: 29500 }
+    { name: "Touch 16 Switch · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/35-touch-16-switch.jpg', mrp: 42950 },
+    { name: "6A Socket", description: "6A Socket in matching black glass 2 module plate.", image_url: '/img/products/37-6a-socket.jpg', mrp: 1886 },
+    { name: "16A Socket", description: "16A Socket in matching black glass 2 module plate.", image_url: '/img/products/38-16a-socket.jpg', mrp: 2122 },
+    { name: "IR Nano Remote (9 Switch + 2 Fan)", description: "Pocket IR remote for touch panels: 9 switches and 2 fan regulators..", image_url: '/img/products/39-ir-nano-remote-9-switch-2-fan.jpg', mrp: 590 },
+    { name: "IR Remote (20 Switch + 2 Fan + 2 Dimmer)", description: "IR remote for 20 switches, 2 fan regulators and 2 dimmers, with master on/off, child lock and backlight off..", image_url: '/img/products/40-ir-remote-20-switch-2-fan-2-dimmer.jpg', mrp: 826 },
+    { name: "ESP DC-DC Wi-Fi Module", description: "ESP Wi-Fi module with on-board DC-DC supply, for retrofitting and custom smart switch builds..", image_url: '/img/products/41-esp-dc-dc-wi-fi-module.jpg', mrp: 472 },
+    { name: "IoT Development Board (4 Switch + 1 Fan, with API)", description: "IoT development board with 4 switch channels and 1 fan regulator, with API access, for developers and OEM projects.", image_url: '/img/products/42-iot-development-board-4-switch-1-fan-with-api.jpg', mrp: 29500 }
   ];
   const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
-  const img = (u) => !u ? 'assets/img/service-1.jpg' : /^https?:/.test(u) ? u : 'assets' + u;
+  const img = (u) => !u ? 'assets/img/range/royal-edge.jpg' : /^https?:/.test(u) ? u : 'assets' + u;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const group = (p) => {
+    const m = /· (\d+) Module/.exec(p.name);
+    if (m) return m[1];
+    return /board|module/i.test(p.name) ? 'iot' : 'acc';
+  };
+  const label = { 2: '2 Module', 4: '4 Module', 6: '6 Module', 8: '8 Module', 12: '12 Module', acc: 'Accessory', iot: 'IoT module' };
 
-  function renderProducts(list) {
-    $('#productGrid').innerHTML = list.slice(0, 8).map((p) => `
+  const blurb = (p) => {
+    const parts = String(p.description || '').split(/(?<=\.) /);
+    if (!/glass touch panel/i.test(parts[0])) return parts[0];
+    const extra = parts.slice(1).find((x) => !/^230 V/.test(x));
+    return extra || 'Black glass touch panel. App control, and touch that works without internet.';
+  };
+  let all = [], filter = 'all', expanded = false;
+  const grid = $('#productGrid'), more = $('#moreBtn');
+  function renderProducts() {
+    const list = all.filter((p) => filter === 'all' || group(p) === filter);
+    const shown = filter === 'all' && !expanded ? list.slice(0, 8) : list;
+    grid.innerHTML = shown.map((p) => `
       <div class="product reveal">
-        <img src="${esc(img(p.image_url))}" alt="${esc(p.name)}" loading="lazy">
+        <img src="${esc(img(p.image_url))}" alt="${esc(p.name)}" loading="lazy" width="1200" height="900">
         <div>
-          <h3>${esc(p.name)}</h3>
-          <p>${esc(p.description)}</p>
-          <span class="price">${inr(p.mrp)}</span>
+          <span class="mod">${label[group(p)]}</span>
+          <h3>${esc(p.name.replace(/ · \d+ Module$/, ''))}</h3>
+          <p>${esc(blurb(p))}</p>
+          <span class="price">${inr(p.mrp)}<small>incl. GST</small></span>
         </div>
       </div>`).join('');
+    more.hidden = !(filter === 'all' && !expanded && list.length > 8);
+    more.textContent = `Show all ${list.length} products`;
     observe();
   }
+  more.addEventListener('click', () => { expanded = true; renderProducts(); });
+  $$('.pfilter button').forEach((b) => b.addEventListener('click', () => {
+    $$('.pfilter button').forEach((x) => x.setAttribute('aria-selected', x === b));
+    filter = b.dataset.f;
+    renderProducts();
+  }));
 
   async function loadProducts() {
-    if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) return renderProducts(fallback);
-    try {
-      const r = await fetch(`${cfg.SUPABASE_URL}/rest/v1/products_catalog?select=name,description,image_url,mrp&is_active=eq.true&order=sort`, {
-        headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: `Bearer ${cfg.SUPABASE_ANON_KEY}` },
-      });
-      const data = await r.json();
-      renderProducts(Array.isArray(data) && data.length ? data : fallback);
-    } catch (_) { renderProducts(fallback); }
+    all = fallback;
+    if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
+      try {
+        const r = await fetch(`${cfg.SUPABASE_URL}/rest/v1/products_catalog?select=name,description,image_url,mrp&is_active=eq.true&order=sort`, {
+          headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: `Bearer ${cfg.SUPABASE_ANON_KEY}` },
+        });
+        const data = await r.json();
+        if (Array.isArray(data) && data.length) all = data;
+      } catch (_) { /* keep fallback */ }
+    }
+    renderProducts();
   }
 
   // dealership enquiry
@@ -105,7 +145,7 @@
         });
         if (!r.ok) throw new Error('save failed');
       } else {
-        const text = encodeURIComponent(`Dealership enquiry\nName: ${fd.full_name}\nMobile: ${fd.phone}\nEmail: ${fd.email}\nAddress: ${fd.address}\n${fd.message}`);
+        const text = encodeURIComponent(`Quote request\nName: ${fd.full_name}\nMobile: ${fd.phone}\nEmail: ${fd.email}\nCity: ${fd.address}\n${fd.message}`);
         window.open(`https://wa.me/917993775414?text=${text}`, '_blank');
       }
       form.reset();
@@ -131,23 +171,8 @@
     }), { threshold: 0.12 });
     $$('.reveal:not(.in)').forEach((el) => io.observe(el));
   }
-  $$('.card-i, .services article, .why div, .about-media, .steps div').forEach((el) => el.classList.add('reveal'));
+  $$('.feat8 > div, .ctl-card, .range figure, .steps div, .coll-body, .locks').forEach((el) => el.classList.add('reveal'));
   observe();
-
-  const counters = new IntersectionObserver((entries) => entries.forEach((en) => {
-    if (!en.isIntersecting) return;
-    const el = en.target;
-    const end = +el.dataset.count;
-    const start = performance.now();
-    const step = (t) => {
-      const p = Math.min((t - start) / 1400, 1);
-      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))).toLocaleString('en-IN') + (p === 1 && end > 100 ? '+' : '');
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-    counters.unobserve(el);
-  }), { threshold: 0.5 });
-  $$('[data-count]').forEach((el) => counters.observe(el));
 
   loadProducts();
 })();
@@ -165,7 +190,7 @@
     app: ['Mobile app', 'Your phone', 'Tap in the Real Automation app. The command travels through a secure cloud to your home Wi-Fi and reaches the smart module, which switches the appliance. Works from the next room or another country.', 'App → Cloud → Wi-Fi → Module', [0, 1, 2, 3, 4]],
     voice: ['Voice', 'Voice assistant', 'Say "turn on the living room lights" to your phone assistant or smart speaker. The voice command reaches your home through the cloud in about a second.', 'Voice → Cloud → Wi-Fi → Module', [0, 2]],
     schedule: ['Schedules', 'Schedule', 'Schedules are saved inside the smart module, so the geyser, porch light and pumps switch on time every day, even when the internet is down.', 'Module → Appliance (runs locally)', [1, 2, 4]],
-    sensor: ['Sensors', 'Motion sensor', 'Motion and touch sensors talk to the module directly. Lights come on when you walk in and switch off in empty rooms to save power.', 'Sensor → Module → Appliance (local)', [0]],
+    sensor: ['IR remote', 'IR remote', 'Point the remote at any panel. Switches, fan speed, dimmers, curtains and scenes respond instantly, and the child lock stops little hands from playing.', 'Remote → Panel (infrared, no internet)', [0, 1, 3]],
     offline: ['Touch & offline', 'Touch board', 'The glass touch board and remote control the module directly. No internet, no app, no delay. Your home works like a normal home, only smarter.', 'Touch board → Module (no internet needed)', [0, 1, 2, 3]],
   };
   let timers = [];
@@ -212,28 +237,45 @@
   io ? io.observe(flow) : play('app');
 })();
 
-// ---------- rooms ----------
+// ---------- collections ----------
 (function () {
-  const tabs = [...document.querySelectorAll('.room-tabs button')];
+  const tabs = [...document.querySelectorAll('.coll-tabs button')];
   if (!tabs.length) return;
-  const rooms = [
-    { t: 'Living room', img: 'assets/img/about-1.jpg', items: ['Lights, fans and dimmers on glass touch boards', 'TV, AC and set-top box from your phone with the smart IR remote', 'Motorised curtains that open with the morning', 'RGB mood lighting for movies and festivals'], scene: 'Scene "Movie time": curtains close, lights dim to 20%, AC to 24°C.' },
-    { t: 'Bedroom', img: 'assets/img/service-5.jpg', items: ['Switch everything off from bed with one tap', 'Fan speed and AC temperature by voice', 'Night lamp on a motion sensor for safe walks', 'Wake-up schedule that opens curtains slowly'], scene: 'Scene "Good night": all lights off, night lamp on, AC sleep mode.' },
-    { t: 'Kitchen & utility', img: 'assets/img/service-2.jpg', items: ['Geyser on a timer, ready before you wake up', 'Water pump that switches off on schedule', 'Exhaust fan and lights with sensors', 'See from the app if anything was left on'], scene: 'Schedule: geyser 6:00 to 6:30 am every weekday.' },
-    { t: 'Outdoor & gate', img: 'assets/img/service-6.jpg', items: ['Open and close the gate from your phone', 'Porch and garden lights at sunset', 'Alerts when the gate opens', 'Control everything while you travel'], scene: 'Scene "Coming home": gate opens, porch and hall lights turn on.' },
+  const C = [
+    { t: 'Royal Edge', tag: 'Glass + metal frame', img: 'royal-edge.jpg',
+      d: 'Toughened glass with RGB backlit icons, set in a polished metal frame in silver, gold or rose gold. Pick the icon colour to suit the room and the mood.',
+      l: ['RGB icon lighting you can change any time', 'Metal frame in silver, gold and rose gold', 'Black, white, grey and blue glass', '2 to 12 module sizes with sockets and fan control'] },
+    { t: 'Color', tag: 'Coloured glass', img: 'color.jpg',
+      d: 'Our most colourful series. Choose the glass, then tune the colour, saturation and brightness of every icon until it matches your walls.',
+      l: ['Adjustable colour, saturation and brightness', 'Custom icons for every switch', 'Black, white, grey and royal blue glass', 'Rose gold and silver side trims'] },
+    { t: 'Edge', tag: 'Glass + acrylic', img: 'edge.jpg',
+      d: 'Clean round icons on glass and acrylic, with a coloured border that frames each panel. Simple, durable and at home in any room.',
+      l: ['Glass and acrylic construction', 'Rose gold, champagne and silver borders', 'Six finishes from white to black', 'Built for daily use for years'] },
+    { t: 'Vintage', tag: 'Leather · wood · metal', img: 'vintage.jpg',
+      d: 'Classic toggle switches and a rotary dimmer on leather, wood grain and brushed metal plates. Old-world feel, smart inside.',
+      l: ['Tan leather, walnut and oak wood finishes', 'Gold, rose, steel and navy metal plates', 'Toggle switches with rotary fan dimmer', 'Same app, remote and voice control'] },
+    { t: 'Smart Retro', tag: 'Keep your switch board', img: 'smart-retro.jpg',
+      d: 'A Wi-Fi and Zigbee module that fits behind your existing modular switch board. Keep the switches you have and add app, schedules and voice.',
+      l: ['2, 4, 6 and 8 switch versions', '4 and 6 switch with fan regulator', 'Curtain version available', 'Works with Tuya and Smart Life apps'] },
+    { t: 'Hotel DND', tag: 'Hospitality', img: 'hotel-dnd.jpg',
+      d: 'Outdoor and indoor units for hotel rooms: room number, Do Not Disturb, Make My Room and doorbell outside, key card power inside.',
+      l: ['Illuminated room number', 'DND, MMR and bell on glass', 'Key card power saver', 'Custom icons and bulk pricing'] },
   ];
-  const img = document.getElementById('roomImg');
+  const im = document.getElementById('collImg');
   function show(i) {
-    const r = rooms[i];
+    const c = C[i];
     tabs.forEach((b, j) => b.setAttribute('aria-selected', j === i));
-    img.src = r.img;
-    img.alt = r.t;
-    document.getElementById('roomTitle').textContent = r.t;
-    const ul = document.getElementById('roomList');
+    im.classList.add('fade');
+    setTimeout(() => { im.src = 'assets/img/range/' + c.img; im.alt = c.t + ' collection'; im.onload = () => im.classList.remove('fade'); }, 180);
+    document.getElementById('collTitle').textContent = c.t;
+    document.getElementById('collTag').textContent = c.tag;
+    document.getElementById('collDesc').textContent = c.d;
+    const ul = document.getElementById('collList');
     ul.textContent = '';
-    r.items.forEach((x) => { const li = document.createElement('li'); li.textContent = x; ul.appendChild(li); });
-    document.getElementById('roomScene').textContent = r.scene;
+    c.l.forEach((x) => { const li = document.createElement('li'); li.textContent = x; ul.appendChild(li); });
   }
   tabs.forEach((b, i) => b.addEventListener('click', () => show(i)));
+  document.querySelectorAll('.chips a').forEach((a) => a.addEventListener('click', () => show(+a.dataset.go)));
   show(0);
+  im.classList.remove('fade');
 })();

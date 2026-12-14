@@ -1,26 +1,31 @@
 # Real Automation
 
-> Real Automation Private Limited (a unit of RB A to Z Services) is a smart home automation company in Mehdipatnam, Hyderabad, Telangana, India. It makes and installs touch switch boards, touch screen panels, retrofit smart modules, smart IR remotes, RGB lighting controllers, curtain motors and gate controllers, and serves customers across India through dealers and consultants.
+> Real Automation Private Limited (a unit of RB A to Z Services) designs and makes glass touch switches and home automation products in India, sold across the country through dealers and consultants.
 
-## Key facts
-- Automates existing homes with no rewiring: retrofit modules fit behind the switches already in the wall.
-- Control by mobile app from anywhere, by voice, by schedules and sensors, and offline by touch board or remote.
-- Schedules and local controls keep working when the internet or Wi-Fi is down.
-- Typical installation is completed in one day after a free home survey.
-- Contact: +91 79937 75414, +91 86888 05414, info@realautomation.in
-- Address: 1st Floor, Santosh Nagar, Opp. St. Ann's Women's College Road, Mehdipatnam, Hyderabad, Telangana.
+## Collections
+- Royal Edge: glass touch panels with RGB backlit icons and a metal frame (silver, gold, rose gold)
+- Color: coloured glass panels with adjustable icon colour, saturation and brightness
+- Edge: glass and acrylic panels with coloured borders, six finishes
+- Vintage: toggle switches and rotary dimmer on leather, wood and metal plates
+- Smart Retro: Wi-Fi and Zigbee module that fits behind an existing modular switch board
+- Hotel DND: outdoor unit (room number, DND, make my room, bell) and indoor key card unit
 
-## Products and services
-- Home automation for new homes, apartments and villas
-- Automate your existing home (retrofit, no rewiring)
-- Smart touch switch boards (2, 4 and 8 module glass boards)
-- Smart touch screen panels
-- Smart IR remote for AC, TV and set-top box
-- RGB lighting control
-- Curtain automation
-- Gate automation
-- Dealership and consultant programme
+## Panels and price list
+- Touch panels in 2, 4, 6, 8 and 12 module sizes, with 6A and 16A channels, sockets and 4-step fan regulators
+- 230 V AC, capacitive glass touch rated for 1 million touches, 6A per load
+- IR remotes (9 switch + 2 fan, and 20 switch + 2 fan + 2 dimmer), ESP Wi-Fi module, IoT development board with API
+- Prices on the home page include 18% GST and are valid to 31 March 2027; OEM/ODM from 150 pieces
+
+## Control
+- Touch, IR remote, Tuya / Smart Life app on Android and iPhone, Amazon Alexa and Google Assistant
+- Touch and remote keep working without internet
+
+## Smart range
+- IoT smart switches, digital door locks (palm, face, fingerprint, password, RFID, key, app, RF remote, voice), video door phones, BLDC fans, air purifiers, robotic vacuums
+
+## Contact
+- +91 79937 75414, +91 86888 05414, info@realautomation.in
 
 ## Pages
-- [Home](https://realautomation.in/): products, how it works, room-by-room ideas, FAQ, dealership enquiry
+- [Home](https://realautomation.in/): collections, price list, control options, smart range, hotel solutions, FAQ, quote form
 - [Privacy policy](https://realautomation.in/privacy.html)

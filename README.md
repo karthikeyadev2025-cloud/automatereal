@@ -107,7 +107,7 @@ Pages: Dashboard · Consultants (search, filters, KYC review with documents, act
 2. Upload the whole folder to your hosting (Vercel, Netlify, cPanel). It is plain HTML, no build step.
 3. `landing/privacy.html` is the privacy policy URL both stores require.
 
-All text and photos come from your current site, rebranded to Real Automation. The old carousel photo with DVE signage was left out. Brochure: `landing/assets/Real-Automation-Brochure.pdf`.
+All text and photos come from your current site, rebranded to Real Automation. The old carousel photo with DVE signage was left out. Catalogue and price list: `landing/assets/Real-Automation-Catalogue.pdf`.
 
 ---
 
