@@ -303,14 +303,34 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
   final _ref = TextEditingController();
   String _mode = 'UPI';
   bool _busy = false;
+  double? _coins;
+
+  @override
+  void initState() {
+    super.initState();
+    Api.myCoins().then((c) {
+      if (!mounted) return;
+      final bal = toD(c['balance']);
+      setState(() {
+        _coins = bal;
+        if (bal >= widget.subtotal && bal > 0) _mode = 'Real Coins';
+      });
+    }).catchError((_) {});
+  }
+
+  bool get _payByCoins => _mode == 'Real Coins';
 
   Future<void> _place() async {
     if (!_form.currentState!.validate()) return;
+    if (_payByCoins && (_coins ?? 0) < widget.subtotal) {
+      toast(context, 'Not enough Real Coins for this order', error: true);
+      return;
+    }
     setState(() => _busy = true);
     try {
       final r = await widget.submit(
         {'name': _name.text.trim(), 'phone': _phone.text.trim(), 'address': _address.text.trim(), if (_gstin.text.trim().isNotEmpty) 'gstin': _gstin.text.trim().toUpperCase()},
-        {'mode': _mode, 'ref': _ref.text.trim()},
+        {'mode': _mode, 'ref': _payByCoins ? '' : _ref.text.trim()},
       );
       if (mounted) Navigator.pop(context, r);
     } catch (e) {
@@ -347,19 +367,41 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
             const SizedBox(height: 16),
             const Text('Payment', style: TextStyle(fontWeight: FontWeight.w600, color: RA.navy)),
             const SizedBox(height: 8),
-            Wrap(spacing: 8, children: [
+            Wrap(spacing: 8, runSpacing: 4, children: [
+              if ((_coins ?? 0) > 0)
+                ChoiceChip(
+                  avatar: const Icon(Icons.toll_rounded, size: 18, color: RA.teal),
+                  label: Text('Real Coins (${bv(_coins)})'),
+                  selected: _payByCoins,
+                  onSelected: (_) => setState(() => _mode = 'Real Coins'),
+                ),
               for (final m in const ['UPI', 'Bank transfer', 'Cash', 'Card'])
                 ChoiceChip(label: Text(m), selected: _mode == m, onSelected: (_) => setState(() => _mode = m)),
             ]),
             const SizedBox(height: 12),
-            TextFormField(controller: _ref, decoration: const InputDecoration(labelText: 'Payment reference / UTR (optional)')),
+            if (_payByCoins)
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: (_coins ?? 0) >= widget.subtotal ? RA.tealSoft : RA.redSoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  (_coins ?? 0) >= widget.subtotal
+                      ? '${bv(widget.subtotal)} coins will be used. Balance after this order: ${bv((_coins ?? 0) - widget.subtotal)}. The order is confirmed instantly.'
+                      : 'You need ${bv(widget.subtotal - (_coins ?? 0))} more coins. Pay the company and ask for a coin top-up, or choose another payment mode.',
+                  style: const TextStyle(fontSize: 13.5),
+                ),
+              )
+            else
+              TextFormField(controller: _ref, decoration: const InputDecoration(labelText: 'Payment reference / UTR (optional)')),
             const SizedBox(height: 18),
             KV('MRP value', inr(widget.mrpTotal), bold: false),
             if (discount > 0) KV('Self discount (DP)', '− ${inr(discount)}', valueColor: RA.green),
             KV(widget.plan == 'B2B' ? 'You pay (DP, incl. GST)' : 'Customer pays (MRP, incl. GST)', inr(widget.subtotal)),
             KV('Business volume', '${bv(widget.bv)} BV', valueColor: RA.teal),
             const SizedBox(height: 14),
-            FilledButton(onPressed: _busy ? null : _place, child: Text(_busy ? 'Placing order…' : 'Place ${widget.plan} order')),
+            FilledButton(onPressed: _busy ? null : _place, child: Text(_busy ? 'Placing order…' : _payByCoins ? 'Pay ${bv(widget.subtotal)} coins & place order' : 'Place ${widget.plan} order')),
           ]),
         ),
       ),

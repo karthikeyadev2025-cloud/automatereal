@@ -105,6 +105,8 @@ class Api {
 
   static Future<Json> planOverview() async => Json.from(await _rpc('plan_overview'));
 
+  static Future<Json> myCoins() async => Json.from(await _rpc('my_coins'));
+
   static Future<List<Json>> banners() async => List<Json>.from(await db.from('banners').select().eq('is_active', true).order('sort'));
 
   static Future<List<Json>> myOrders({int limit = 50}) async => List<Json>.from(await db

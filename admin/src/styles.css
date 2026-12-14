@@ -163,3 +163,9 @@ input.sm, select.sm { padding: 5px 8px; font-size: .85rem; margin-top: 4px; }
 .rows-editor { display: grid; gap: 8px; }
 .rows-editor td { padding: 4px 6px; }
 .setting small { display: block; margin-top: 2px; font-weight: 400; }
+
+.coin-pick { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line, #DCE5EC); border-radius: 10px; padding: 9px 12px; margin-top: 6px; cursor: pointer; }
+.coin-pick:hover { border-color: #12A8B8; background: #F2FBFC; }
+.picked { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.table td.r, .table th.r { text-align: right; }
+.nowrap { white-space: nowrap; }

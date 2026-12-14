@@ -24,6 +24,7 @@ import 'screens/sales_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/team_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'screens/coins_screen.dart';
 
 class _AuthNotifier extends ChangeNotifier {
   late final StreamSubscription _sub;
@@ -77,6 +78,7 @@ GoRouter buildRouter() {
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: '/earnings/history', builder: (_, _) => const EarningsHistoryScreen()),
       GoRoute(path: '/directs', builder: (_, _) => const DirectsScreen()),
+      GoRoute(path: '/coins', builder: (_, _) => const CoinsScreen()),
     ],
   );
 }

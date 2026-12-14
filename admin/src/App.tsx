@@ -20,11 +20,12 @@ import Ranks from './pages/Ranks';
 import MonthlyClosing from './pages/MonthlyClosing';
 import Staff from './pages/Staff';
 import AuditLog from './pages/AuditLog';
+import Coins from './pages/Coins';
 
 const nav = [
   { group: 'Overview', items: [['/', 'Dashboard', '◧']] },
   { group: 'Network', items: [['/consultants', 'Consultants', '👥'], ['/genealogy', 'Genealogy', '🌳']] },
-  { group: 'Business', items: [['/orders', 'Orders', '🧾'], ['/products', 'Products', '📦'], ['/leads', 'Leads', '📨']] },
+  { group: 'Business', items: [['/orders', 'Orders', '🧾'], ['/coins', 'Real Coins', '🪙'], ['/products', 'Products', '📦'], ['/leads', 'Leads', '📨']] },
   { group: 'Compensation', items: [['/settings', 'Compensation Plan', '⚙'], ['/ranks', 'Ranks', '🎖'], ['/closings', 'Weekly Matching', '📅'], ['/monthly', 'Monthly Closing', '🗓'], ['/payouts', 'Payouts', '💸'], ['/emi', 'EMI Claims', '🚗'], ['/rewards', 'Rewards', '🏆']] },
   { group: 'System', items: [['/notifications', 'Notifications', '🔔'], ['/staff', 'Staff', '🛡'], ['/audit', 'Audit Log', '📜']] },
 ] as const;
@@ -81,6 +82,7 @@ export default function App() {
           <Route path="/genealogy" element={<Genealogy />} />
           <Route path="/genealogy/:id" element={<Genealogy />} />
           <Route path="/orders" element={<Orders />} />
+          <Route path="/coins" element={<Coins />} />
           <Route path="/products" element={<Products />} />
           <Route path="/closings" element={<Closings />} />
           <Route path="/payouts" element={<Payouts />} />
