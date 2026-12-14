@@ -44,14 +44,14 @@
 
   // products: live from the catalogue, static list as fallback
   const fallback = [
-    { name: 'Smart Touch Switch Board 4 Module', description: 'Glass touch board, 4 switches, works on Wi-Fi and without internet.', image_url: '/img/products/touch-switch.jpg', mrp: 9999 },
-    { name: 'Retrofit Smart Module 4 Channel', description: 'Fits behind your existing switches. No rewiring.', image_url: '/img/products/retrofit.jpg', mrp: 5499 },
-    { name: 'Smart Touch Screen Panel 7"', description: 'Control lights, fans, curtains, AC and scenes from one panel.', image_url: '/img/products/panel.jpg', mrp: 34999 },
-    { name: 'Smart IR Remote', description: 'Control AC, TV and set-top box from your phone.', image_url: '/img/products/ir-remote.jpg', mrp: 3499 },
-    { name: 'RGB Lighting Controller', description: 'Millions of colours, scenes and music sync.', image_url: '/img/products/rgb.jpg', mrp: 3999 },
-    { name: 'Smart Curtain Motor with Track', description: 'Silent motor with app, remote and timer.', image_url: '/img/products/curtain.jpg', mrp: 24999 },
-    { name: 'Smart Gate Controller', description: 'Open and close gates from anywhere.', image_url: '/img/products/gate.jpg', mrp: 18999 },
-    { name: 'Digital Touch Sensor', description: 'Automatic lighting and energy saving.', image_url: '/img/products/sensor.jpg', mrp: 2999 },
+    { name: "Touch 4 Switch · 4 Module", description: "4-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/07-touch-4-switch.jpg', mrp: 17226 },
+    { name: "Touch 8 Switch · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/13-touch-8-switch.jpg', mrp: 22537 },
+    { name: "Touch 8 Switch + 2 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet. Two 4-step fan regulators with slider speed control.", image_url: '/img/products/28-touch-8-switch-2-fan-2-socket.jpg', mrp: 41534 },
+    { name: "Touch 10 Switch + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/34-touch-10-switch-2-socket.jpg', mrp: 34100 },
+    { name: "Touch 6 Switch + 1 Fan · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet. 4-step fan regulator with slider speed control.", image_url: '/img/products/16-touch-6-switch-1-fan.jpg', mrp: 27138 },
+    { name: "Touch Curtain Switch · 2 Module", description: "2-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet. Open, close and stop for motorised curtains.", image_url: '/img/products/36-touch-curtain-switch.jpg', mrp: 10618 },
+    { name: "IR Remote (20 Switch + 2 Fan + 2 Dimmer)", description: "IR remote for 20 switches, 2 fan regulators and 2 dimmers, with master on/off, child lock and backlight off.", image_url: '/img/products/40-ir-remote-20-switch-2-fan-2-dimmer.jpg', mrp: 826 },
+    { name: "IoT Development Board (4 Switch + 1 Fan, with API)", description: "IoT development board with 4 switch channels and 1 fan regulator, with API access, for developers and", image_url: '/img/products/42-iot-development-board-4-switch-1-fan-with-api.jpg', mrp: 29500 }
   ];
   const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
   const img = (u) => !u ? 'assets/img/service-1.jpg' : /^https?:/.test(u) ? u : 'assets' + u;

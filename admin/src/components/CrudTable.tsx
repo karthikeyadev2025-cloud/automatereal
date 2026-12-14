@@ -2,6 +2,9 @@ import { FormEvent, ReactNode, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { Field, Loadable, Modal, useAction, useLoad, Empty } from './ui';
 
+const SITE = (import.meta.env.VITE_SITE_ASSETS_URL as string) || 'https://realautomation.in/assets';
+const assetUrl = (u: string) => (/^https?:/.test(u) ? u : SITE + u);
+
 export type Col = {
   key: string;
   label: string;
@@ -64,7 +67,7 @@ export function CrudTable({ table, cols, order = 'id', title, defaults = {}, pk 
                   <tr key={r[pk]}>
                     {shown.map((c) => (
                       <td key={c.key}>
-                        {c.render ? c.render(r) : c.type === 'bool' ? (r[c.key] ? '✓' : '—') : c.type === 'image' ? (r[c.key] ? <img className="thumb" src={r[c.key]} alt="" /> : '—') : String(r[c.key] ?? '—')}
+                        {c.render ? c.render(r) : c.type === 'bool' ? (r[c.key] ? '✓' : '—') : c.type === 'image' ? (r[c.key] ? <img className="thumb" src={assetUrl(r[c.key])} alt="" /> : '—') : String(r[c.key] ?? '—')}
                       </td>
                     ))}
                     <td className="r">{!readOnly && <button className="btn ghost sm" onClick={() => setEdit({ ...r })}>Edit</button>}</td>
@@ -91,7 +94,7 @@ export function CrudTable({ table, cols, order = 'id', title, defaults = {}, pk 
                   </select>
                 ) : c.type === 'image' ? (
                   <div className="row gap">
-                    {edit[c.key] && <img className="thumb" src={edit[c.key]} alt="" />}
+                    {edit[c.key] && <img className="thumb" src={assetUrl(edit[c.key])} alt="" />}
                     <input value={edit[c.key] ?? ''} onChange={(e) => setEdit({ ...edit, [c.key]: e.target.value })} placeholder="URL" />
                     <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && upload(c.key, e.target.files[0])} />
                   </div>
