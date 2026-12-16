@@ -71,7 +71,7 @@ const sections: { title: string; note?: string; items: Def[] }[] = [
     note: 'Tax invoices are issued in DVE Automation\'s name. Every quote and invoice is emailed to the DVE email below.',
     items: [
       { key: 'dve_company', label: 'DVE Automation (seller on invoices)', kind: 'fields', fields: [['name', 'Legal name'], ['gstin', 'GSTIN'], ['address', 'Address'], ['state', 'State'], ['state_code', 'State code'], ['email', 'Email for quotes & invoices'], ['phone', 'Phone'], ['bank_name', 'Bank account name'], ['bank_account_no', 'Account number'], ['bank_ifsc', 'IFSC'], ['bank_branch', 'Branch']] },
-      { key: 'dve_settlement', label: 'What Real Automation owes DVE per dispatched order', kind: 'settlement', help: 'Cost price uses the DVE price on each product (GST added); products without one fall back to the % of DP.' },
+      { key: 'dve_settlement', label: 'What Real Automation owes DVE per dispatched order', kind: 'settlement', help: 'Cost price uses the DVE price on each product; products without one fall back to the % of DP.' },
       { key: 'invoice_prefix', label: 'Invoice number prefix', kind: 'text', help: 'e.g. DVE → DVE/26-27/00001' },
       { key: 'quote_validity_days', label: 'Quote valid for (days)', kind: 'number' },
       { key: 'email_copy_to_client', label: 'Email a copy to the client', kind: 'bool', help: 'When the client email is given on the quote.' },
@@ -144,13 +144,18 @@ export default function Settings() {
           <div className="mini-grid">
             <label className="field"><span>Mode</span>
               <select disabled={dis} value={v?.mode ?? 'cost_price'} onChange={(e) => set(d.key, { ...(v ?? {}), mode: e.target.value })}>
-                <option value="cost_price">DVE price per product (+ GST)</option>
+                <option value="cost_price">DVE price per product</option>
                 <option value="dp_percent">Percent of DP</option>
                 <option value="full_dp">Full DP</option>
               </select>
             </label>
             <label className="field"><span>Percent of DP</span>
               <input type="number" step="any" disabled={dis} value={v?.percent ?? 65} onChange={(e) => set(d.key, { ...(v ?? {}), percent: Number(e.target.value) })} />
+            </label>
+            <label className="field"><span>DVE price list</span>
+              <select disabled={dis} value={v?.gst_extra ? 'extra' : 'incl'} onChange={(e) => set(d.key, { ...(v ?? {}), gst_extra: e.target.value === 'extra' })}>
+                <option value="incl">GST included</option><option value="extra">GST extra (added on top)</option>
+              </select>
             </label>
           </div>
         );

@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth';
 import { date, download, inr, label, toCsv } from '../lib/format';
 import { Card, Empty, Field, Loadable, Modal, Page, Stat, useAction, useLoad } from '../components/ui';
 
-const MODE: Record<string, string> = { cost_price: 'DVE price per product + GST', dp_percent: '% of DP', full_dp: 'Full DP' };
+const MODE: Record<string, string> = { cost_price: 'DVE price per product', dp_percent: '% of DP', full_dp: 'Full DP' };
 
 export default function DveAccount() {
   const { admin } = useAuth();

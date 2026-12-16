@@ -26,13 +26,14 @@ import Packages from './pages/Packages';
 import Dispatch from './pages/Dispatch';
 import DveAccount from './pages/DveAccount';
 import Emails from './pages/Emails';
+import Binary from './pages/Binary';
 
 const nav = [
   { group: 'Overview', items: [['/', 'Dashboard', '◧']] },
   { group: 'Network', items: [['/consultants', 'Consultants', '👥'], ['/genealogy', 'Genealogy', '🌳']] },
   { group: 'Business', items: [['/orders', 'Orders', '🧾'], ['/quotes', 'Quotes & Leads', '📝'], ['/points', 'RB Points', '🪙'], ['/products', 'Products', '📦'], ['/packages', 'Fast quote packages', '🏠'], ['/leads', 'Website enquiries', '📨']] },
   { group: 'DVE Automation', items: [['/dispatch', 'Dispatch & LR', '🚚'], ['/dve-account', 'DVE account', '📒'], ['/emails', 'Emails', '✉']] },
-  { group: 'Compensation', items: [['/settings', 'Compensation Plan', '⚙'], ['/ranks', 'Ranks', '🎖'], ['/closings', 'Weekly Matching', '📅'], ['/monthly', 'Monthly Closing', '🗓'], ['/payouts', 'Payouts', '💸'], ['/emi', 'EMI Claims', '🚗'], ['/rewards', 'Rewards', '🏆']] },
+  { group: 'Compensation', items: [['/settings', 'Compensation Plan', '⚙'], ['/binary', 'Binary & BV', '⚖'], ['/ranks', 'Ranks', '🎖'], ['/closings', 'Weekly Matching', '📅'], ['/monthly', 'Monthly Closing', '🗓'], ['/payouts', 'Payouts', '💸'], ['/emi', 'EMI Claims', '🚗'], ['/rewards', 'Rewards', '🏆']] },
   { group: 'System', items: [['/notifications', 'Notifications', '🔔'], ['/staff', 'Staff', '🛡'], ['/audit', 'Audit Log', '📜']] },
 ] as const;
 
@@ -114,6 +115,7 @@ export default function App() {
           <Route path="/staff" element={<Staff />} />
           <Route path="/audit" element={<AuditLog />} />
           <Route path="/quotes" element={<Quotes />} />
+          <Route path="/binary" element={<Binary />} />
           <Route path="/packages" element={<Packages />} />
           <Route path="/dispatch" element={<Dispatch />} />
           <Route path="/dve-account" element={<DveAccount />} />
