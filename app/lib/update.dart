@@ -17,7 +17,8 @@ class AppUpdate {
     if (_shown) return;
     try {
       final info = await PackageInfo.fromPlatform();
-      final build = int.tryParse(info.buildNumber) ?? 0;
+      // split-per-abi builds add 1000 × abi to the version code
+      final build = (int.tryParse(info.buildNumber) ?? 0) % 1000;
       final r = Json.from(await db.rpc('app_info'));
       final latest = (r['latest_build'] as num?)?.toInt() ?? 0;
       final min = (r['min_build'] as num?)?.toInt() ?? 0;
