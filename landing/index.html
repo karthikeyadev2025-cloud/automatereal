@@ -36,6 +36,7 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "@id": "https://realautomation.in/#website", "url": "https://realautomation.in/", "name": "Real Automation", "inLanguage": "en-IN", "publisher": {"@id": "https://realautomation.in/#org"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Real Automation collections", "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "Product", "name": "Royal Edge", "description": "Glass touch switch panels with RGB icon lighting and a metal frame.", "brand": {"@type": "Brand", "name": "Real Automation"}, "countryOfOrigin": "IN"}}, {"@type": "ListItem", "position": 2, "item": {"@type": "Product", "name": "Color", "description": "Glass touch switches in several colours with adjustable RGB icons.", "brand": {"@type": "Brand", "name": "Real Automation"}, "countryOfOrigin": "IN"}}, {"@type": "ListItem", "position": 3, "item": {"@type": "Product", "name": "Edge", "description": "Glass and acrylic touch switches with coloured borders.", "brand": {"@type": "Brand", "name": "Real Automation"}, "countryOfOrigin": "IN"}}, {"@type": "ListItem", "position": 4, "item": {"@type": "Product", "name": "Vintage", "description": "Toggle switches on leather, wood and metal finish plates.", "brand": {"@type": "Brand", "name": "Real Automation"}, "countryOfOrigin": "IN"}}, {"@type": "ListItem", "position": 5, "item": {"@type": "Product", "name": "Smart Retro", "description": "Wi-Fi and Zigbee module that makes an existing modular switch board smart.", "brand": {"@type": "Brand", "name": "Real Automation"}, "countryOfOrigin": "IN"}}, {"@type": "ListItem", "position": 6, "item": {"@type": "Product", "name": "Hotel DND", "description": "Outdoor and indoor hotel units with room number, DND, make my room and key card power.", "brand": {"@type": "Brand", "name": "Real Automation"}, "countryOfOrigin": "IN"}}]}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Will the panels fit my existing switch boxes?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Panels come in 2, 4, 6, 8 and 12 module sizes to match standard Indian boxes. Smart Retro modules fit behind your existing modular switch board if you want to keep it."}}, {"@type": "Question", "name": "Do the switches work without internet?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Touch and the IR remote work directly on the panel. Only control from outside the home needs the internet."}}, {"@type": "Question", "name": "Which app do I use?", "acceptedAnswer": {"@type": "Answer", "text": "The panels work with Tuya and Smart Life apps on Android and iPhone, with schedules, scenes and voice control through Alexa or Google Assistant."}}, {"@type": "Question", "name": "What loads can I connect?", "acceptedAnswer": {"@type": "Answer", "text": "Each channel handles up to 6A for LED, CFL, tube lights and resistive loads. 16A channels and sockets are available for ACs and geysers."}}, {"@type": "Question", "name": "Is the remote included?", "acceptedAnswer": {"@type": "Answer", "text": "No, remotes are sold separately: a 9 switch + 2 fan nano remote, or a 20 switch + 2 fan + 2 dimmer remote."}}, {"@type": "Question", "name": "Do prices include GST?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, the prices on this page include 18% GST. Installation and courier are quoted separately."}}, {"@type": "Question", "name": "Can I order in bulk or with my own brand?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Builders, hotels and dealers get project pricing, and OEM or ODM orders are available from 150 pieces."}}]}</script>
+  <link rel="preload" as="image" href="assets/img/range/royal-edge.webp" type="image/webp" fetchpriority="high">
   <link rel="icon" href="assets/icons/icon-32.png" sizes="32x32">
   <link rel="icon" href="assets/icons/icon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
@@ -96,7 +97,7 @@
     var start = Date.now(), gone = false;
     function hide() {
       if (gone) return; gone = true;
-      var wait = Math.max(0, 1900 - (Date.now() - start));
+      var wait = Math.max(0, 1200 - (Date.now() - start));
       setTimeout(function () {
         var l = document.getElementById('loader');
         l.classList.add('done');
@@ -104,8 +105,8 @@
         setTimeout(function () { l.remove(); }, 600);
       }, wait);
     }
-    window.addEventListener('load', hide);
-    setTimeout(hide, 4000);
+    document.addEventListener('DOMContentLoaded', hide);
+    setTimeout(hide, 2500);
   })();
 </script>
 
@@ -154,7 +155,7 @@
       </ul>
     </div>
     <figure class="hero2-media">
-      <img src="assets/img/range/royal-edge.jpg" alt="Royal Edge glass touch switch panels with metal frames and coloured icons" width="1600" height="722" fetchpriority="high">
+      <img src="assets/img/range/royal-edge.webp" alt="Royal Edge glass touch switch panels with metal frames and coloured icons" width="1600" height="722" fetchpriority="high">
     </figure>
   </div>
   <div class="wrap chips" aria-label="Collections">
@@ -179,7 +180,7 @@
         <button role="tab" aria-selected="false" data-c="5">Hotel DND</button>
       </div>
       <div class="coll-body" aria-live="polite">
-        <div class="coll-media"><img id="collImg" src="assets/img/range/royal-edge.jpg" alt="" loading="lazy"></div>
+        <div class="coll-media"><img id="collImg" src="assets/img/range/royal-edge.webp" alt="" loading="lazy"></div>
         <div class="coll-copy">
           <p class="eyebrow" id="collTag">Glass + metal frame</p>
           <h3 id="collTitle">Royal Edge</h3>
@@ -242,17 +243,17 @@
     </div>
     <div class="ctl">
       <article class="ctl-card">
-        <div class="ctl-img glass"><img src="assets/img/products/07-touch-4-switch.jpg" alt="Black glass four switch touch panel" loading="lazy"></div>
+        <div class="ctl-img glass"><img src="assets/img/products/sm/07-touch-4-switch.webp" alt="Black glass four switch touch panel" loading="lazy"></div>
         <h3>Touch</h3>
         <p>Capacitive glass rated for a million touches. Works on its own, with or without internet.</p>
       </article>
       <article class="ctl-card">
-        <div class="ctl-img"><img src="assets/img/range/ir-remote.jpg" alt="Infrared remote for touch switches" loading="lazy"></div>
+        <div class="ctl-img"><img src="assets/img/range/ir-remote.webp" alt="Infrared remote for touch switches" loading="lazy"></div>
         <h3>IR remote</h3>
         <ul class="tags"><li>Master on/off</li><li>Lights</li><li>Fan speed</li><li>Dimmer</li><li>Curtains</li><li>Scenes</li><li>Backlight</li><li>Child lock</li></ul>
       </article>
       <article class="ctl-card">
-        <div class="ctl-img"><img src="assets/img/range/app.jpg" alt="Smart home app on a phone" loading="lazy"></div>
+        <div class="ctl-img"><img src="assets/img/range/app.webp" alt="Smart home app on a phone" loading="lazy"></div>
         <h3>Smart app</h3>
         <p>Tuya and Smart Life compatible on Android and iPhone. Schedules, scenes and control from anywhere.</p>
       </article>
@@ -377,16 +378,16 @@
       <p class="sub">Add the rest of the smart home from the same brand, on the same app.</p>
     </div>
     <div class="range">
-      <figure><img src="assets/img/range/tile-iot-switches.jpg" alt="IoT smart switch" loading="lazy"><figcaption>IoT smart switches</figcaption></figure>
-      <figure><img src="assets/img/range/tile-door-locks.jpg" alt="Digital door lock" loading="lazy"><figcaption>Digital door locks</figcaption></figure>
-      <figure><img src="assets/img/range/tile-video-door-phones.jpg" alt="Video door phone" loading="lazy"><figcaption>Video door phones</figcaption></figure>
-      <figure><img src="assets/img/range/tile-bldc-fans.jpg" alt="BLDC ceiling fan" loading="lazy"><figcaption>BLDC fans</figcaption></figure>
-      <figure><img src="assets/img/range/tile-air-purifiers.jpg" alt="HEPA air purifier" loading="lazy"><figcaption>Air purifiers</figcaption></figure>
-      <figure><img src="assets/img/range/tile-robotic-vacuums.jpg" alt="Robotic vacuum cleaner" loading="lazy"><figcaption>Robotic vacuums</figcaption></figure>
+      <figure><img src="assets/img/range/tile-iot-switches.webp" alt="IoT smart switch" loading="lazy"><figcaption>IoT smart switches</figcaption></figure>
+      <figure><img src="assets/img/range/tile-door-locks.webp" alt="Digital door lock" loading="lazy"><figcaption>Digital door locks</figcaption></figure>
+      <figure><img src="assets/img/range/tile-video-door-phones.webp" alt="Video door phone" loading="lazy"><figcaption>Video door phones</figcaption></figure>
+      <figure><img src="assets/img/range/tile-bldc-fans.webp" alt="BLDC ceiling fan" loading="lazy"><figcaption>BLDC fans</figcaption></figure>
+      <figure><img src="assets/img/range/tile-air-purifiers.webp" alt="HEPA air purifier" loading="lazy"><figcaption>Air purifiers</figcaption></figure>
+      <figure><img src="assets/img/range/tile-robotic-vacuums.webp" alt="Robotic vacuum cleaner" loading="lazy"><figcaption>Robotic vacuums</figcaption></figure>
     </div>
 
     <div class="locks">
-      <div class="locks-img"><img src="assets/img/range/door-locks.jpg" alt="Two digital door locks with keypad and card reader" loading="lazy"></div>
+      <div class="locks-img"><img src="assets/img/range/door-locks.webp" alt="Two digital door locks with keypad and card reader" loading="lazy"></div>
       <div>
         <p class="eyebrow">Digital door locks</p>
         <h2>Ten ways to open your door</h2>
@@ -413,9 +414,9 @@
       </ul>
       <a href="#contact" class="btn">Ask for a hotel quote</a>
     </div>
-    <img src="assets/img/range/hotel-dnd.jpg" alt="Hotel DND outdoor unit with room number and service icons" class="rounded" loading="lazy">
+    <img src="assets/img/range/hotel-dnd.webp" alt="Hotel DND outdoor unit with room number and service icons" class="rounded" loading="lazy">
   </div>
-  <div class="wrap"><img src="assets/img/range/hotel-range.jpg" alt="Hotel DND indoor and outdoor units in several layouts" class="rounded strip" loading="lazy"></div>
+  <div class="wrap"><img src="assets/img/range/hotel-range.webp" alt="Hotel DND indoor and outdoor units in several layouts" class="rounded strip" loading="lazy"></div>
 </section>
 
 <section id="opportunity" class="section">

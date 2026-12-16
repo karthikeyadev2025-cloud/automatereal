@@ -66,7 +66,12 @@
     { name: "IoT Development Board (4 Switch + 1 Fan, with API)", description: "IoT development board with 4 switch channels and 1 fan regulator, with API access, for developers and OEM projects.", image_url: '/img/products/42-iot-development-board-4-switch-1-fan-with-api.jpg', mrp: 29500 }
   ];
   const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
-  const img = (u) => !u ? 'assets/img/range/royal-edge.jpg' : /^https?:/.test(u) ? u : 'assets' + u;
+  const img = (u) => {
+    if (!u) return 'assets/img/range/royal-edge.webp';
+    if (/^https?:/.test(u)) return u;
+    const m = /^\/img\/products\/(\d{2}-[a-z0-9-]+)\.jpg$/.exec(u);
+    return m ? `assets/img/products/sm/${m[1]}.webp` : 'assets' + u;
+  };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const group = (p) => {
     const m = /· (\d+) Module/.exec(p.name);
@@ -88,7 +93,7 @@
     const shown = filter === 'all' && !expanded ? list.slice(0, 8) : list;
     grid.innerHTML = shown.map((p) => `
       <div class="product reveal">
-        <img src="${esc(img(p.image_url))}" alt="${esc(p.name)}" loading="lazy" width="1200" height="900">
+        <img src="${esc(img(p.image_url))}" alt="${esc(p.name)}" loading="lazy" decoding="async" width="600" height="450" onerror="this.onerror=null;this.src='assets/img/range/royal-edge.webp'">
         <div>
           <span class="mod">${label[group(p)]}</span>
           <h3>${esc(p.name.replace(/ · \d+ Module$/, ''))}</h3>
@@ -115,7 +120,9 @@
           headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: `Bearer ${cfg.SUPABASE_ANON_KEY}` },
         });
         const data = await r.json();
-        if (Array.isArray(data) && data.length) all = data;
+        // ignore the old starter catalogue (images that no longer exist) until the price list is loaded
+        const live = Array.isArray(data) ? data.filter((p) => !/^\/img\/products\/[a-z]/.test(p.image_url || '')) : [];
+        if (live.length) all = live;
       } catch (_) { /* keep fallback */ }
     }
     renderProducts();
@@ -266,7 +273,7 @@
     const c = C[i];
     tabs.forEach((b, j) => b.setAttribute('aria-selected', j === i));
     im.classList.add('fade');
-    setTimeout(() => { im.src = 'assets/img/range/' + c.img; im.alt = c.t + ' collection'; im.onload = () => im.classList.remove('fade'); }, 180);
+    setTimeout(() => { im.src = 'assets/img/range/' + c.img.replace('.jpg', '.webp'); im.alt = c.t + ' collection'; im.onload = () => im.classList.remove('fade'); }, 180);
     document.getElementById('collTitle').textContent = c.t;
     document.getElementById('collTag').textContent = c.tag;
     document.getElementById('collDesc').textContent = c.d;

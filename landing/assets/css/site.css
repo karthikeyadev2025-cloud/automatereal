@@ -357,3 +357,9 @@ p { margin: 0 0 1em; }
   .product p { display: none; }
   .product .price small { display: block; margin: 0; }
 }
+@media (max-width: 560px) {
+  .feat8 { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .feat8 > div { padding: 16px; }
+  .feat8 h3 { font-size: .95rem; }
+  .feat8 p { font-size: .8rem; }
+}
