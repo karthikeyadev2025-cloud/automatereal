@@ -76,7 +76,7 @@ export default function Consultants() {
                     <td><Link to={`/consultants/${c.id}`}><b>{c.full_name}</b></Link><div className="muted small">{c.code}</div></td>
                     <td>{c.phone}</td>
                     <td>{c.sponsor ? <>{c.sponsor.full_name}<div className="muted small">{c.sponsor.code}</div></> : <span className="muted">Company root</span>}</td>
-                    <td>{c.depth === 0 ? 'Root' : <>Level {c.depth} · <Badge value={c.leg} /></>}</td>
+                    <td>{!c.sponsor ? 'Root' : !c.leg ? <span className="muted">Placed after KYC</span> : <>Level {c.depth} · <Badge value={c.leg} /></>}</td>
                     <td><Badge value={c.status} /></td>
                     <td><Badge value={c.kyc_status} /></td>
                     <td>{c.first_b2b_at ? date(c.first_b2b_at) : <span className="muted">No</span>}</td>

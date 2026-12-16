@@ -33,7 +33,7 @@ class DirectsScreen extends StatelessWidget {
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(m['name'], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5)),
-                            Text('${m['code']} · Team ${m['leg'] ?? '-'} · joined ${dateShort(m['joined_at'])}', style: const TextStyle(color: RA.muted, fontSize: 12.5)),
+                            Text('${m['code']} · ${m['leg'] == null ? 'placed after KYC' : 'Team ${m['leg']}'} · joined ${dateShort(m['joined_at'])}', style: const TextStyle(color: RA.muted, fontSize: 12.5)),
                             const SizedBox(height: 4),
                             StatusChip(m['status']),
                           ]),
