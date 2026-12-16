@@ -2,6 +2,8 @@
 
 Smart home products + consultant network platform.
 
+Designed and developed by **Karthikeya Dev** (Karthikeya Vempati), Nikki Technologies, Guntur.
+
 | Folder | What it is | Stack |
 | --- | --- | --- |
 | `landing/` | Public website (realautomation.in) | Static HTML/CSS/JS |

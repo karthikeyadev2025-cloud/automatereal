@@ -86,6 +86,7 @@
       const f = Object.fromEntries(new FormData(reg).entries());
       if (!sponsorOk) return msg(out, 'Enter a valid sponsor ID or sponsor mobile number');
       if (!/^[6-9]\d{9}$/.test(digits(f.phone))) return msg(out, 'Enter a valid 10 digit mobile number');
+      if (digits(f.sponsor_code) === digits(f.phone)) return msg(out, 'You cannot use your own mobile number as sponsor');
       if (String(f.password).length < 8) return msg(out, 'Password must have at least 8 characters');
       if (f.password !== f.password2) return msg(out, 'Passwords do not match');
       if (!reg.elements.agree.checked) return msg(out, 'Please accept the terms to continue');
@@ -136,6 +137,11 @@
             <div class="tile"><small>Rank</small><b>${esc((d.rank || {}).name || '—')}</b><span>Matching ${num((d.matching || {}).percent)}%</span></div>
             <div class="tile"><small>KYC</small><b>${esc(String(c.kyc_status || 'pending').replace('_', ' '))}</b><span>${c.qualified ? 'First purchase done' : 'First B2B purchase pending'}</span></div>
           </div>
+          <div class="dash-card" id="priceCard">
+            <div class="price-head"><h3>Price list</h3><input type="search" id="priceSearch" placeholder="Search products" aria-label="Search products"></div>
+            <p class="muted">MRP includes GST. DP is your dealer price. Pay with RB Points in the app (1 RB Point = ₹1).</p>
+            <div class="price-wrap"><table class="price-table"><thead><tr><th>Product</th><th>MRP</th><th>DP</th><th>BV</th></tr></thead><tbody id="priceRows"><tr><td colspan="4" class="muted">Loading prices…</td></tr></tbody></table></div>
+          </div>
           <div class="dash-card">
             <h3>Invite to your team</h3>
             <div class="refrow"><input readonly value="${esc(link)}" id="refLink"><button class="btn btn-sm" id="copyRef" type="button">Copy</button>
@@ -149,12 +155,30 @@
           </div>
           <p><button class="btn btn-line btn-sm" id="logout" type="button">Sign out</button></p>`;
         appLinks();
+        loadPrices(s.token);
         document.getElementById('copyRef').onclick = () => { navigator.clipboard.writeText(link); document.getElementById('copyRef').textContent = 'Copied'; };
         document.getElementById('logout').onclick = () => { sessionStorage.removeItem(KEY); location.href = 'login.html'; };
       } catch (err) {
         sessionStorage.removeItem(KEY);
         view.hidden = true; box.hidden = false;
         msg(document.getElementById('loginMsg'), /consultant|not found|null/i.test(err.message) ? 'This login is not a consultant account. Staff use the admin panel.' : err.message);
+      }
+    }
+
+    async function loadPrices(token) {
+      const body = document.getElementById('priceRows');
+      try {
+        const r = await fetch(`${cfg.SUPABASE_URL}/rest/v1/products_catalog?select=sku,name,mrp,dp,bv_b2b&is_active=eq.true&order=sort`, { headers: headers(token) });
+        const list = r.ok ? await r.json() : [];
+        const draw = (q) => {
+          const rows = list.filter((p) => !q || (p.name + ' ' + p.sku).toLowerCase().includes(q));
+          body.innerHTML = rows.length ? rows.map((p) => `<tr><td>${esc(p.name)}<small>${esc(p.sku || '')}</small></td><td>${inr(Math.round(p.mrp))}</td><td>${inr(Math.round(p.dp))}</td><td>${num(p.bv_b2b)}</td></tr>`).join('')
+            : '<tr><td colspan="4" class="muted">No products found</td></tr>';
+        };
+        draw('');
+        document.getElementById('priceSearch').oninput = (e) => draw(e.target.value.trim().toLowerCase());
+      } catch (_) {
+        body.innerHTML = '<tr><td colspan="4" class="muted">Could not load prices. Please refresh.</td></tr>';
       }
     }
 

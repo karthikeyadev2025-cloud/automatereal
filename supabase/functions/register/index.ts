@@ -33,12 +33,13 @@ Deno.serve(async (req) => {
   if (password.length < 8) return json({ error: "Password must have at least 8 characters" }, 400);
   if (fullName.length < 2) return json({ error: "Enter your full name as per PAN" }, 400);
   if (!sponsor) return json({ error: "Enter your sponsor ID or sponsor mobile number" }, 400);
+  if (digits(sponsor) === phone) return json({ error: "You cannot use your own mobile number as sponsor. Enter the ID or mobile of the person who invited you." }, 400);
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Enter a valid email or leave it empty" }, 400);
 
   const service = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
   const { data: check } = await service.rpc("check_sponsor", { p_code: sponsor });
-  if (!check?.ok) return json({ error: "Sponsor not found. Check the sponsor ID or mobile number." }, 400);
+  if (!check?.ok) return json({ error: "Sponsor not found or not active yet. A sponsor must be an active consultant with approved KYC." }, 400);
 
   const { data: taken } = await service.from("consultants").select("id").eq("phone", phone).maybeSingle();
   if (taken) return json({ error: "This mobile number is already registered. Please sign in." }, 409);

@@ -1,0 +1,11 @@
+/* TEAM */
+Designer and developer: Karthikeya Vempati (Karthikeya Dev)
+Company: Nikki Technologies (Nikki Tech Labs)
+Location: Guntur, Andhra Pradesh, India
+Contact: karthikeyadev2025@gmail.com
+
+/* SITE */
+Built for: Real Automation Private Limited, a unit of RB A to Z Services
+Includes: website, consultant app (Android / iOS), super admin panel, DVE dispatch panel
+Stack: HTML, CSS, JavaScript, React, Flutter, Supabase
+Last update: 2026/12/16

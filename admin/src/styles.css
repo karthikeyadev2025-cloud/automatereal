@@ -169,3 +169,5 @@ input.sm, select.sm { padding: 5px 8px; font-size: .85rem; margin-top: 4px; }
 .picked { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .table td.r, .table th.r { text-align: right; }
 .nowrap { white-space: nowrap; }
+
+.login-credit { margin-top: 18px; text-align: center; font-size: .78rem; color: var(--muted, #7A8A9B); }

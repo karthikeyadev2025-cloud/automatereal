@@ -105,7 +105,9 @@ class MoreScreen extends StatelessWidget {
             label: const Text('Sign out'),
           ),
         ),
-        const Center(child: Text('Real Automation · v1.0.0', style: TextStyle(color: RA.muted, fontSize: 12))),
+        const Center(child: Text('Real Automation · v1.1.2', style: TextStyle(color: RA.muted, fontSize: 12))),
+        const SizedBox(height: 4),
+        const Center(child: Text('Designed & developed by Karthikeya Dev · Nikki Technologies', style: TextStyle(color: RA.muted, fontSize: 11))),
       ]),
     );
   }

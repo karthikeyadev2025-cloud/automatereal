@@ -10,11 +10,11 @@
 - Smart Retro: Wi-Fi and Zigbee module that fits behind an existing modular switch board
 - Hotel DND: outdoor unit (room number, DND, make my room, bell) and indoor key card unit
 
-## Panels and price list
+## Panels
 - Touch panels in 2, 4, 6, 8 and 12 module sizes, with 6A and 16A channels, sockets and 4-step fan regulators
 - 230 V AC, capacitive glass touch rated for 1 million touches, 6A per load
 - IR remotes (9 switch + 2 fan, and 20 switch + 2 fan + 2 dimmer), ESP Wi-Fi module, IoT development board with API
-- Prices on the home page include 18% GST and are valid to 31 March 2027; OEM/ODM from 150 pieces
+- Prices (GST included) are shared with registered consultants after login; OEM/ODM from 150 pieces
 
 ## Control
 - Touch, IR remote, Tuya / Smart Life app on Android and iPhone, Amazon Alexa and Google Assistant
@@ -27,5 +27,10 @@
 - +91 79937 75414, +91 86888 05414, info@realautomation.in
 
 ## Pages
-- [Home](https://realautomation.in/): collections, price list, control options, smart range, hotel solutions, FAQ, quote form
+- [Home](https://realautomation.in/): collections, product range, control options, smart range, hotel solutions, FAQ, dealership enquiry
+- [Consultant login](https://realautomation.in/login.html): prices (MRP, DP, BV) are shown to registered consultants after login
+- [Become a consultant](https://realautomation.in/register.html)
 - [Privacy policy](https://realautomation.in/privacy.html)
+
+## Credits
+- Website, consultant app and admin panel designed and developed by Karthikeya Dev (Karthikeya Vempati), Nikki Technologies, Guntur, Andhra Pradesh, India.

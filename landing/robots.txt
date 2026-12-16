@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /d.html
 
 # answer engines and AI search are welcome to read the site
 User-agent: GPTBot
@@ -12,4 +13,3 @@ User-agent: ClaudeBot
 Allow: /
 
 Sitemap: https://realautomation.in/sitemap.xml
-Disallow: /d.html

@@ -48,7 +48,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         if (!mounted) return;
         setState(() {
           _sponsorOk = r['ok'] == true;
-          _sponsorName = _sponsorOk ? 'Sponsor: ${r['name']} (${r['code']})' : 'No active consultant with this ID or mobile';
+          _sponsorName = _sponsorOk ? 'Sponsor: ${r['name']} (${r['code']})' : 'No active consultant with this ID or mobile. Sponsor must have approved KYC.';
         });
       } catch (_) {}
     });
@@ -57,6 +57,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
     if (!_sponsorOk) return toast(context, 'Enter a valid sponsor ID or mobile number', error: true);
+    String d(String v) { final x = v.replaceAll(RegExp(r'\D'), ''); return x.length > 10 ? x.substring(x.length - 10) : x; }
+    if (d(_sponsor.text) == d(_phone.text)) return toast(context, 'You cannot use your own mobile number as sponsor', error: true);
     if (!_agree) return toast(context, 'Please accept the terms to continue', error: true);
     setState(() => _busy = true);
     try {

@@ -56,3 +56,14 @@
   .acct-top nav a:not(.btn) { display: none; }
 }
 @media (max-width: 480px) { .acct-card .two { grid-template-columns: 1fr; } .dash-grid { grid-template-columns: 1fr 1fr; } .tile b { font-size: 1.2rem; } }
+
+.price-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.price-head input { padding: .55em .9em; border: 1px solid #D5DEE7; border-radius: 10px; font: inherit; min-width: 220px; }
+.price-wrap { max-height: 460px; overflow: auto; border: 1px solid #E3E9EF; border-radius: 12px; margin-top: 10px; }
+.price-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.price-table th { position: sticky; top: 0; background: #F3F7FA; text-align: right; padding: 10px 12px; font-weight: 600; color: #0E2A47; }
+.price-table th:first-child, .price-table td:first-child { text-align: left; }
+.price-table td { padding: 9px 12px; border-top: 1px solid #EEF2F6; text-align: right; white-space: nowrap; }
+.price-table td:first-child { white-space: normal; }
+.price-table td small { display: block; color: #7A8A9B; font-size: .75rem; }
+.acct-foot .credit { display: block; margin-top: 6px; font-size: .78rem; opacity: .85; }
