@@ -188,6 +188,7 @@ class HomeScreen extends StatelessWidget {
                 child: Column(children: [
                   const CardHeader(icon: Icons.account_balance_wallet_rounded, title: 'Earnings', subtitle: 'Your business rewards'),
                   const SizedBox(height: 10),
+                  KV('Qualification wallet', inr(w['reserved'])),
                   KV('Potential earnings (this week)', inr(w['potential'])),
                   KV('Confirmed earnings', inr(w['confirmed'])),
                   KV('Paid till date', inr(w['paid'])),
