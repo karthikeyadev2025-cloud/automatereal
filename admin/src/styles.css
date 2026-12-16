@@ -43,7 +43,7 @@ input.sm, select.sm { padding: 5px 8px; font-size: .85rem; margin-top: 4px; }
 .side nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: #C9D6E3; font-weight: 500; text-decoration: none; }
 .side nav a:hover { background: rgba(255,255,255,.06); }
 .side nav a.active { background: linear-gradient(90deg, rgba(46,230,201,.18), rgba(18,168,184,.06)); color: #fff; }
-.ni { width: 20px; text-align: center; font-size: .95rem; }
+.ni { width: 20px; display: inline-flex; align-items: center; justify-content: center; opacity: .85; flex-shrink: 0; }
 .side-foot { padding: 14px 16px; border-top: 1px solid rgba(255,255,255,.08); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .side-foot strong { display: block; color: #fff; font-size: .9rem; } .side-foot small { text-transform: capitalize; color: #8CA0B6; }
 .main { min-width: 0; }

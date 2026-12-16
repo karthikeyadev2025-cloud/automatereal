@@ -106,7 +106,7 @@ function AddConsultant({ open, onClose, onDone }: { open: boolean; onClose: () =
     set('sponsor_code', code.toUpperCase());
     if (code.length < 6) return setSponsor('');
     const { data } = await supabase.rpc('check_sponsor', { p_code: code });
-    setSponsor(data?.ok ? `✓ ${data.name}` : 'Sponsor not found');
+    setSponsor(data?.ok ? `Sponsor: ${data.name}` : 'Sponsor not found');
   }
 
   async function submit(e: FormEvent) {

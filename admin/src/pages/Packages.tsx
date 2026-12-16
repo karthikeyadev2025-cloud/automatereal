@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
@@ -97,7 +98,7 @@ function Editor({ pkg, setPkg, products, isNew, price, total }: {
               </select>
               <input type="number" min={1} value={it.qty} style={{ width: 70 }} onChange={(e) => upRoom(i, { items: r.items.map((x, m) => (m === k ? { ...x, qty: Math.max(1, Number(e.target.value)) } : x)) })} />
               <span className="muted small" style={{ width: 90, textAlign: 'right' }}>{inr(price(it.sku) * it.qty)}</span>
-              <button className="btn ghost sm" onClick={() => upRoom(i, { items: r.items.filter((_, m) => m !== k) })}>✕</button>
+              <button className="btn ghost sm" onClick={() => upRoom(i, { items: r.items.filter((_, m) => m !== k) })} aria-label="Remove"><X size={16} /></button>
             </div>
           ))}
           <button className="btn ghost sm" style={{ marginTop: 8 }} onClick={() => upRoom(i, { items: [...r.items, { sku: products.find((p) => p.is_active)?.sku ?? '', qty: 1 }] })}>+ Product</button>

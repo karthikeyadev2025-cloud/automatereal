@@ -28,19 +28,26 @@ import DveAccount from './pages/DveAccount';
 import Emails from './pages/Emails';
 import Binary from './pages/Binary';
 import Duplicates from './pages/Duplicates';
+import { Award, Banknote, Bell, BookOpen, CalendarCheck, CalendarDays, Car, Coins, FileText, House, Inbox, LayoutDashboard, Mail, Network, Package, ReceiptText, Scale, ScanSearch, ScrollText, ShieldCheck, SlidersHorizontal, Smartphone, Trophy, Truck, Users, Menu, type LucideIcon } from 'lucide-react';
+
+const icons: Record<string, LucideIcon> = { Award, Banknote, Bell, BookOpen, CalendarCheck, CalendarDays, Car, Coins, FileText, House, Inbox, LayoutDashboard, Mail, Network, Package, ReceiptText, Scale, ScanSearch, ScrollText, ShieldCheck, SlidersHorizontal, Smartphone, Trophy, Truck, Users };
+function NavIcon({ name }: { name: string }) {
+  const I = icons[name];
+  return I ? <I size={18} strokeWidth={1.8} /> : null;
+}
 import AppRelease from './pages/AppRelease';
 
 const nav = [
-  { group: 'Overview', items: [['/', 'Dashboard', '◧']] },
-  { group: 'Network', items: [['/consultants', 'Consultants', '👥'], ['/genealogy', 'Genealogy', '🌳'], ['/duplicates', 'Duplicate check', '🔎']] },
-  { group: 'Business', items: [['/orders', 'Orders', '🧾'], ['/quotes', 'Quotes & Leads', '📝'], ['/points', 'RB Points', '🪙'], ['/products', 'Products', '📦'], ['/packages', 'Fast quote packages', '🏠'], ['/leads', 'Website enquiries', '📨']] },
-  { group: 'DVE Automation', items: [['/dispatch', 'Dispatch & LR', '🚚'], ['/dve-account', 'DVE account', '📒'], ['/emails', 'Emails', '✉']] },
-  { group: 'Compensation', items: [['/settings', 'Compensation Plan', '⚙'], ['/binary', 'Binary & BV', '⚖'], ['/ranks', 'Ranks', '🎖'], ['/closings', 'Weekly Matching', '📅'], ['/monthly', 'Monthly Closing', '🗓'], ['/payouts', 'Payouts', '💸'], ['/emi', 'EMI Claims', '🚗'], ['/rewards', 'Rewards', '🏆']] },
-  { group: 'System', items: [['/notifications', 'Notifications', '🔔'], ['/app-release', 'App update', '📲'], ['/staff', 'Staff', '🛡'], ['/audit', 'Audit Log', '📜']] },
+  { group: 'Overview', items: [['/', 'Dashboard', 'LayoutDashboard']] },
+  { group: 'Network', items: [['/consultants', 'Consultants', 'Users'], ['/genealogy', 'Genealogy', 'Network'], ['/duplicates', 'Duplicate check', 'ScanSearch']] },
+  { group: 'Business', items: [['/orders', 'Orders', 'ReceiptText'], ['/quotes', 'Quotes & Leads', 'FileText'], ['/points', 'RB Points', 'Coins'], ['/products', 'Products', 'Package'], ['/packages', 'Fast quote packages', 'House'], ['/leads', 'Website enquiries', 'Inbox']] },
+  { group: 'DVE Automation', items: [['/dispatch', 'Dispatch & LR', 'Truck'], ['/dve-account', 'DVE account', 'BookOpen'], ['/emails', 'Emails', 'Mail']] },
+  { group: 'Compensation', items: [['/settings', 'Compensation Plan', 'SlidersHorizontal'], ['/binary', 'Binary & BV', 'Scale'], ['/ranks', 'Ranks', 'Award'], ['/closings', 'Weekly Matching', 'CalendarCheck'], ['/monthly', 'Monthly Closing', 'CalendarDays'], ['/payouts', 'Payouts', 'Banknote'], ['/emi', 'EMI Claims', 'Car'], ['/rewards', 'Rewards', 'Trophy']] },
+  { group: 'System', items: [['/notifications', 'Notifications', 'Bell'], ['/app-release', 'App update', 'Smartphone'], ['/staff', 'Staff', 'ShieldCheck'], ['/audit', 'Audit Log', 'ScrollText']] },
 ] as const;
 
 const dveNav = (head: boolean) => [
-  { group: 'DVE Automation', items: [['/dispatch', 'Dispatch & LR', '🚚'], ...(head ? [['/dve-account', 'Account with Real Automation', '📒'], ['/staff', 'My team', '🛡']] : [])] },
+  { group: 'DVE Automation', items: [['/dispatch', 'Dispatch & LR', 'Truck'], ...(head ? [['/dve-account', 'Account with Real Automation', 'BookOpen'], ['/staff', 'My team', 'ShieldCheck']] : [])] },
 ] as { group: string; items: string[][] }[];
 
 export default function App() {
@@ -72,7 +79,7 @@ export default function App() {
             <div key={g.group} className="nav-group">
               <p>{g.group}</p>
               {g.items.map(([to, text, icon]) => (
-                <NavLink key={to} to={to} end={to === '/'}><span className="ni">{icon}</span>{text}</NavLink>
+                <NavLink key={to} to={to} end={to === '/'}><span className="ni"><NavIcon name={icon} /></span>{text}</NavLink>
               ))}
             </div>
           ))}
@@ -85,7 +92,7 @@ export default function App() {
       <div className="scrim" onClick={() => setMenu(false)} />
       <main className="main">
         <header className="topbar">
-          <button className="icon-btn burger" onClick={() => setMenu(true)} aria-label="Open menu">☰</button>
+          <button className="icon-btn burger" onClick={() => setMenu(true)} aria-label="Open menu"><Menu size={22} /></button>
           <span className="muted">{isDveRole(admin.role) ? 'DVE Automation Panel' : 'Super Admin Panel'}</span>
         </header>
         {isDveRole(admin.role) ? (

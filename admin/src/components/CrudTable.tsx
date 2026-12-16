@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import { FormEvent, ReactNode, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { Field, Loadable, Modal, useAction, useLoad, Empty } from './ui';
@@ -67,7 +68,7 @@ export function CrudTable({ table, cols, order = 'id', title, defaults = {}, pk 
                   <tr key={r[pk]}>
                     {shown.map((c) => (
                       <td key={c.key}>
-                        {c.render ? c.render(r) : c.type === 'bool' ? (r[c.key] ? '✓' : '—') : c.type === 'image' ? (r[c.key] ? <img className="thumb" src={assetUrl(r[c.key])} alt="" /> : '—') : String(r[c.key] ?? '—')}
+                        {c.render ? c.render(r) : c.type === 'bool' ? (r[c.key] ? <Check size={16} /> : '—') : c.type === 'image' ? (r[c.key] ? <img className="thumb" src={assetUrl(r[c.key])} alt="" /> : '—') : String(r[c.key] ?? '—')}
                       </td>
                     ))}
                     <td className="r">{!readOnly && <button className="btn ghost sm" onClick={() => setEdit({ ...r })}>Edit</button>}</td>

@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { ReactNode, useEffect, useState, createContext, useContext, useCallback } from 'react';
 import { label } from '../lib/format';
 
@@ -64,7 +65,7 @@ export function Modal({ open, title, onClose, children, wide }: { open: boolean;
       <div className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-head">
           <h3>{title}</h3>
-          <button className="icon-btn" onClick={onClose} aria-label="Close">✕</button>
+          <button className="icon-btn" onClick={onClose} aria-label="Close"><X size={18} /></button>
         </div>
         {children}
       </div>

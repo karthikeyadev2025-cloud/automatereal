@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
@@ -238,7 +239,7 @@ function RowsEditor({ rows, onChange, cols, preview, disabled }: {
           {sorted.map((r, i) => (
             <tr key={i}>
               {cols.map(([k]) => <td key={k}><input type="number" step="any" disabled={disabled} value={r[k] ?? ''} onChange={(e) => upd(i, k, e.target.value)} /></td>)}
-              <td className="r">{!disabled && <button className="icon-btn" aria-label="Remove" onClick={() => onChange(sorted.filter((_, j) => j !== i))}>✕</button>}</td>
+              <td className="r">{!disabled && <button className="icon-btn" aria-label="Remove" onClick={() => onChange(sorted.filter((_, j) => j !== i))}><X size={16} /></button>}</td>
             </tr>
           ))}
         </tbody>
