@@ -73,7 +73,8 @@
     { name: "IR Remote (20 Switch + 2 Fan + 2 Dimmer)", description: "IR remote for 20 switches, 2 fan regulators and 2 dimmers, with master on/off, child lock and backlight off..", image_url: '/img/products/40-ir-remote-20-switch-2-fan-2-dimmer.jpg' },
     { name: "ESP DC-DC Wi-Fi Module", description: "ESP Wi-Fi module with on-board DC-DC supply, for retrofitting and custom smart switch builds..", image_url: '/img/products/41-esp-dc-dc-wi-fi-module.jpg' },
     { name: "IoT Development Board (4 Switch + 1 Fan, with API)", description: "IoT development board with 4 switch channels and 1 fan regulator, with API access, for developers and OEM projects.", image_url: '/img/products/42-iot-development-board-4-switch-1-fan-with-api.jpg' },
-    { name: "Alexa Voice Speaker", description: "Smart speaker for voice control of lights, fans and curtains in a room.", image_url: '/img/products/43-alexa-voice-speaker.jpg' }
+    { name: "Alexa Voice Speaker", description: "Smart speaker for voice control of lights, fans and curtains in a room.", image_url: '/img/products/43-alexa-voice-speaker.jpg' },
+    { name: "Demo Kit Briefcase", description: "Portable demo case with four working touch panels (Royal Edge, Color, Edge and a white glass panel) and a lit room display. Plugs into any socket, for showing clients at their site.", image_url: '/img/products/44-demo-kit-briefcase.jpg' }
   ];
   const img = (u) => {
     if (!u) return 'assets/img/range/royal-edge.webp';
@@ -85,9 +86,10 @@
   const group = (p) => {
     const m = /· (\d+) Module/.exec(p.name);
     if (m) return m[1];
+    if (/demo kit/i.test(p.name)) return 'kit';
     return /board|module/i.test(p.name) ? 'iot' : 'acc';
   };
-  const label = { 2: '2 Module', 4: '4 Module', 6: '6 Module', 8: '8 Module', 12: '12 Module', acc: 'Accessory', iot: 'IoT module' };
+  const label = { 2: '2 Module', 4: '4 Module', 6: '6 Module', 8: '8 Module', 12: '12 Module', acc: 'Accessory', iot: 'IoT module', kit: 'Demo kit' };
 
   const blurb = (p) => {
     const parts = String(p.description || '').split(/(?<=\.) /);
