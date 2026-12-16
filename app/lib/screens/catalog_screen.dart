@@ -79,6 +79,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 Text('Product #${p['id']} · SKU ${p['sku']}', style: const TextStyle(color: RA.muted, fontSize: 12.5)),
                                 Text('$_plan Plan eligible', style: const TextStyle(color: RA.teal, fontWeight: FontWeight.w600, fontSize: 13)),
                                 Text(_plan == 'B2B' ? 'DP ${inr(p['price'])} · MRP ${inr(p['mrp'])}' : 'MRP ${inr(p['mrp'])} incl. GST', style: const TextStyle(color: RA.teal, fontWeight: FontWeight.w700)),
+                                Text(_plan == 'B2B' ? '${rbp(p['price'])} · MRP ${rbp(p['mrp'])}' : rbp(p['mrp']), style: const TextStyle(color: RA.navy, fontWeight: FontWeight.w600, fontSize: 13)),
                                 Text('${bv(p['bv'])} BV', style: const TextStyle(color: RA.muted, fontSize: 12.5)),
                               ]),
                             ),

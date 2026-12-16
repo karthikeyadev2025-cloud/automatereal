@@ -363,3 +363,5 @@ p { margin: 0 0 1em; }
   .feat8 h3 { font-size: .95rem; }
   .feat8 p { font-size: .8rem; }
 }
+.product .rbp { display: inline-block; margin-top: 6px; font-size: .78rem; font-weight: 600; color: var(--navy); background: var(--tint); border-radius: 99px; padding: .25em .7em; }
+@media (max-width: 480px) { .product .rbp { font-size: .7rem; padding: .2em .55em; } }

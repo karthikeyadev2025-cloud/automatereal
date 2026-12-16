@@ -99,6 +99,7 @@
           <h3>${esc(p.name.replace(/ · \d+ Module$/, ''))}</h3>
           <p>${esc(blurb(p))}</p>
           <span class="price">${inr(p.mrp)}<small>incl. GST</small></span>
+          <span class="rbp">or ${Number(p.mrp).toLocaleString('en-IN')} RB Points</span>
         </div>
       </div>`).join('');
     more.hidden = !(filter === 'all' && !expanded && list.length > 8);

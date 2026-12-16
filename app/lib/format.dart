@@ -8,6 +8,7 @@ double toD(dynamic v) => v == null ? 0 : (v is num ? v.toDouble() : double.tryPa
 
 String inr(dynamic v) => _inr.format(toD(v));
 String bv(dynamic v, {bool decimals = false}) => decimals ? _num2.format(toD(v)) : _num.format(toD(v).round());
+String rbp(dynamic v) => '${bv(v)} RB Points';
 String count(dynamic v) => _num.format(toD(v).round());
 
 String dateShort(dynamic s) {

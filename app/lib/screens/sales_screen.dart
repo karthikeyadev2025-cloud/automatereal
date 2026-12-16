@@ -210,6 +210,7 @@ class _SalesScreenState extends State<SalesScreen> {
                     child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('$items item${items > 1 ? 's' : ''} · ${bv(_bv)} BV', style: const TextStyle(color: RA.muted)),
                       Text(inr(_subtotal), style: heading.copyWith(fontSize: 22)),
+                      Text('or ${rbp(_subtotal)}', style: const TextStyle(color: RA.teal, fontWeight: FontWeight.w600, fontSize: 12.5)),
                     ]),
                   ),
                   SizedBox(width: 160, child: FilledButton(style: FilledButton.styleFrom(backgroundColor: RA.teal), onPressed: _checkout, child: const Text('Continue'))),
@@ -256,6 +257,7 @@ class _ProductRow extends StatelessWidget {
             Text(p['name'], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5)),
             Text('Product #${p['id']} · SKU ${p['sku']}', style: const TextStyle(color: RA.muted, fontSize: 12.5)),
             Text('${inr(p['price'])} incl. GST', style: const TextStyle(color: RA.teal, fontWeight: FontWeight.w700, fontSize: 15)),
+            Text('or ${rbp(p['price'])}', style: const TextStyle(color: RA.navy, fontWeight: FontWeight.w600, fontSize: 13)),
             if (toD(p['mrp']) > toD(p['price'])) Text('MRP ${inr(p['mrp'])}', style: const TextStyle(color: RA.muted, fontSize: 12.5, decoration: TextDecoration.lineThrough)),
             Text('${bv(p['bv'])} BV', style: const TextStyle(color: RA.muted, fontSize: 12.5)),
             if (selected)
@@ -303,34 +305,34 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
   final _ref = TextEditingController();
   String _mode = 'UPI';
   bool _busy = false;
-  double? _coins;
+  double? _points;
 
   @override
   void initState() {
     super.initState();
-    Api.myCoins().then((c) {
+    Api.myPoints().then((c) {
       if (!mounted) return;
       final bal = toD(c['balance']);
       setState(() {
-        _coins = bal;
-        if (bal >= widget.subtotal && bal > 0) _mode = 'Real Coins';
+        _points = bal;
+        if (bal >= widget.subtotal && bal > 0) _mode = 'RB Points';
       });
     }).catchError((_) {});
   }
 
-  bool get _payByCoins => _mode == 'Real Coins';
+  bool get _payByPoints => _mode == 'RB Points';
 
   Future<void> _place() async {
     if (!_form.currentState!.validate()) return;
-    if (_payByCoins && (_coins ?? 0) < widget.subtotal) {
-      toast(context, 'Not enough Real Coins for this order', error: true);
+    if (_payByPoints && (_points ?? 0) < widget.subtotal) {
+      toast(context, 'Not enough RB Points for this order', error: true);
       return;
     }
     setState(() => _busy = true);
     try {
       final r = await widget.submit(
         {'name': _name.text.trim(), 'phone': _phone.text.trim(), 'address': _address.text.trim(), if (_gstin.text.trim().isNotEmpty) 'gstin': _gstin.text.trim().toUpperCase()},
-        {'mode': _mode, 'ref': _payByCoins ? '' : _ref.text.trim()},
+        {'mode': _mode, 'ref': _payByPoints ? '' : _ref.text.trim()},
       );
       if (mounted) Navigator.pop(context, r);
     } catch (e) {
@@ -368,28 +370,28 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
             const Text('Payment', style: TextStyle(fontWeight: FontWeight.w600, color: RA.navy)),
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 4, children: [
-              if ((_coins ?? 0) > 0)
+              if ((_points ?? 0) > 0)
                 ChoiceChip(
                   avatar: const Icon(Icons.toll_rounded, size: 18, color: RA.teal),
-                  label: Text('Real Coins (${bv(_coins)})'),
-                  selected: _payByCoins,
-                  onSelected: (_) => setState(() => _mode = 'Real Coins'),
+                  label: Text('RB Points (${bv(_points)})'),
+                  selected: _payByPoints,
+                  onSelected: (_) => setState(() => _mode = 'RB Points'),
                 ),
               for (final m in const ['UPI', 'Bank transfer', 'Cash', 'Card'])
                 ChoiceChip(label: Text(m), selected: _mode == m, onSelected: (_) => setState(() => _mode = m)),
             ]),
             const SizedBox(height: 12),
-            if (_payByCoins)
+            if (_payByPoints)
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: (_coins ?? 0) >= widget.subtotal ? RA.tealSoft : RA.redSoft,
+                  color: (_points ?? 0) >= widget.subtotal ? RA.tealSoft : RA.redSoft,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  (_coins ?? 0) >= widget.subtotal
-                      ? '${bv(widget.subtotal)} coins will be used. Balance after this order: ${bv((_coins ?? 0) - widget.subtotal)}. The order is confirmed instantly.'
-                      : 'You need ${bv(widget.subtotal - (_coins ?? 0))} more coins. Pay the company and ask for a coin top-up, or choose another payment mode.',
+                  (_points ?? 0) >= widget.subtotal
+                      ? '${bv(widget.subtotal)} RB Points will be used. Balance after this order: ${bv((_points ?? 0) - widget.subtotal)}. The order is confirmed instantly.'
+                      : 'You need ${bv(widget.subtotal - (_points ?? 0))} more RB Points. Pay the company and ask for a top-up, or choose another payment mode.',
                   style: const TextStyle(fontSize: 13.5),
                 ),
               )
@@ -399,9 +401,10 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
             KV('MRP value', inr(widget.mrpTotal), bold: false),
             if (discount > 0) KV('Self discount (DP)', '− ${inr(discount)}', valueColor: RA.green),
             KV(widget.plan == 'B2B' ? 'You pay (DP, incl. GST)' : 'Customer pays (MRP, incl. GST)', inr(widget.subtotal)),
+            KV('In RB Points', rbp(widget.subtotal), bold: false),
             KV('Business volume', '${bv(widget.bv)} BV', valueColor: RA.teal),
             const SizedBox(height: 14),
-            FilledButton(onPressed: _busy ? null : _place, child: Text(_busy ? 'Placing order…' : _payByCoins ? 'Pay ${bv(widget.subtotal)} coins & place order' : 'Place ${widget.plan} order')),
+            FilledButton(onPressed: _busy ? null : _place, child: Text(_busy ? 'Placing order…' : _payByPoints ? 'Pay ${bv(widget.subtotal)} RB Points & place order' : 'Place ${widget.plan} order')),
           ]),
         ),
       ),

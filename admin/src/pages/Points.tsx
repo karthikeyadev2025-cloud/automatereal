@@ -8,7 +8,7 @@ const MODES = ['Cash', 'PhonePe', 'Google Pay', 'UPI', 'Bank transfer'];
 
 type Person = { id: string; code: string; full_name: string; phone: string };
 
-export default function Coins() {
+export default function Points() {
   const { admin } = useAuth();
   const canEdit = admin?.role === 'super_admin';
   const { run, busy } = useAction();
@@ -22,12 +22,12 @@ export default function Coins() {
   const [note, setNote] = useState('');
 
   const balances = useLoad(async () => {
-    const { data, error } = await supabase.from('coin_balances').select('*').order('balance', { ascending: false }).limit(500);
+    const { data, error } = await supabase.from('points_balances').select('*').order('balance', { ascending: false }).limit(500);
     if (error) throw error;
     return data ?? [];
   }, []);
   const ledger = useLoad(async () => {
-    const { data, error } = await supabase.from('coin_ledger')
+    const { data, error } = await supabase.from('points_ledger')
       .select('id,amount,kind,collected_via,note,created_at,consultant:consultants(code,full_name),order:orders(order_no)')
       .order('id', { ascending: false }).limit(200);
     if (error) throw error;
@@ -57,34 +57,34 @@ export default function Coins() {
     const n = Number(amount);
     if (!who || !(n > 0)) return;
     const ok = await run(async () => {
-      const { error } = await supabase.rpc('admin_coin_entry', {
+      const { error } = await supabase.rpc('admin_points_entry', {
         p_consultant: who.id, p_amount: open === 'debit' ? -n : n,
         p_via: open === 'credit' ? via : null, p_note: note || null,
       });
       if (error) throw error;
-    }, open === 'credit' ? `${num(n)} Real Coins added to ${who.full_name}` : `${num(n)} Real Coins deducted from ${who.full_name}`);
+    }, open === 'credit' ? `${num(n)} RB Points added to ${who.full_name}` : `${num(n)} RB Points deducted from ${who.full_name}`);
     if (ok) { setOpen(null); balances.reload(); ledger.reload(); }
   }
 
   return (
-    <Page title="Real Coins" sub="Internal wallet. 1 Real Coin = ₹1. Collect cash or PhonePe, then add coins here. Consultants spend coins on orders in the app."
+    <Page title="RB Points" sub="Internal wallet. 1 RB Point = ₹1. Every consultant gets the preload once on activation (Settings). Collect cash or PhonePe, then add points here. Consultants spend points on orders in the app."
       actions={canEdit && <>
-        <button className="btn ghost" onClick={() => start('debit')}>Deduct coins</button>
-        <button className="btn" onClick={() => start('credit')}>Add coins</button>
+        <button className="btn ghost" onClick={() => start('debit')}>Deduct points</button>
+        <button className="btn" onClick={() => start('credit')}>Add points</button>
       </>}>
       <div className="stats-grid">
-        <Stat label="Coins in wallets" value={num(total)} tone="teal" hint="Owed to consultants as product value" />
-        <Stat label="Coins added" value={num(added)} hint="Cash and PhonePe collected" />
-        <Stat label="Coins spent on orders" value={num(spent)} tone="navy" />
+        <Stat label="Points in wallets" value={num(total)} tone="teal" hint="Owed to consultants as product value" />
+        <Stat label="Points added" value={num(added)} hint="Preload plus cash and PhonePe top-ups" />
+        <Stat label="Points spent on orders" value={num(spent)} tone="navy" />
         <Stat label="Wallets" value={num(balances.data?.length ?? 0)} />
       </div>
 
       <Card title="Balances" actions={<>
         <input placeholder="Search code, name, phone" value={q} onChange={(e) => setQ(e.target.value)} />
-        <button className="btn ghost sm" onClick={() => download('real-coins-balances.csv', toCsv(rows))}>CSV</button>
+        <button className="btn ghost sm" onClick={() => download('rb-points-balances.csv', toCsv(rows))}>CSV</button>
       </>}>
         <Loadable loading={balances.loading} error={balances.error}>
-          {!rows.length ? <Empty text="No coins issued yet." /> : (
+          {!rows.length ? <Empty text="No points issued yet." /> : (
             <div className="table-wrap">
               <table className="table">
                 <thead><tr><th>Consultant</th><th className="r">Balance</th><th className="r">Added</th><th className="r">Spent</th><th>Last activity</th>{canEdit && <th />}</tr></thead>
@@ -109,12 +109,12 @@ export default function Coins() {
         </Loadable>
       </Card>
 
-      <Card title="Coin history">
+      <Card title="Points history">
         <Loadable loading={ledger.loading} error={ledger.error}>
           {!ledger.data?.length ? <Empty text="No entries yet." /> : (
             <div className="table-wrap">
               <table className="table">
-                <thead><tr><th>When</th><th>Consultant</th><th>Type</th><th className="r">Coins</th><th>Details</th></tr></thead>
+                <thead><tr><th>When</th><th>Consultant</th><th>Type</th><th className="r">Points</th><th>Details</th></tr></thead>
                 <tbody>
                   {ledger.data.map((l: any) => (
                     <tr key={l.id}>
@@ -132,12 +132,12 @@ export default function Coins() {
         </Loadable>
       </Card>
 
-      <Modal open={!!open} title={open === 'debit' ? 'Deduct Real Coins' : 'Add Real Coins'} onClose={() => setOpen(null)}>
+      <Modal open={!!open} title={open === 'debit' ? 'Deduct RB Points' : 'Add RB Points'} onClose={() => setOpen(null)}>
         {!who ? (
           <Field label="Consultant" hint="Search by consultant ID, name or mobile">
             <input autoFocus value={find} onChange={(e) => search(e.target.value)} placeholder="e.g. RA7K2… or 98xxxxxx" />
             {found.map((p) => (
-              <button key={p.id} type="button" className="coin-pick" onClick={() => setWho(p)}>
+              <button key={p.id} type="button" className="points-pick" onClick={() => setWho(p)}>
                 <b>{p.full_name}</b> <span className="muted small">{p.code} · {p.phone}</span>
               </button>
             ))}
@@ -148,7 +148,7 @@ export default function Coins() {
               <div className="picked"><b>{who.full_name}</b> <span className="muted small">{who.code} · {who.phone}</span>{' '}
                 <button type="button" className="btn ghost sm" onClick={() => setWho(null)}>Change</button></div>
             </Field>
-            <Field label="Coins" hint="1 Real Coin = ₹1">
+            <Field label="RB Points" hint="1 RB Point = ₹1">
               <input autoFocus type="number" min="1" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </Field>
             {open === 'credit' && (
@@ -160,7 +160,7 @@ export default function Coins() {
               <input value={note} onChange={(e) => setNote(e.target.value)} />
             </Field>
             <button className="btn" disabled={busy || !(Number(amount) > 0) || (open === 'debit' && !note.trim())} onClick={save}>
-              {open === 'debit' ? `Deduct ${amount ? num(Number(amount)) : ''} coins` : `Add ${amount ? num(Number(amount)) : ''} coins`}
+              {open === 'debit' ? `Deduct ${amount ? num(Number(amount)) : ''} points` : `Add ${amount ? num(Number(amount)) : ''} points`}
             </button>
           </>
         )}

@@ -16,6 +16,7 @@ const sections: { title: string; note?: string; items: Def[] }[] = [
       { key: 'qualification_required', label: 'Qualification wallet', kind: 'bool', help: 'Hold earnings as reserved until the consultant makes the first B2B purchase.' },
       { key: 'auto_confirm_orders', label: 'Auto confirm orders', kind: 'bool', help: 'Off = admin confirms payment before BV and earnings are posted.' },
       { key: 'activate_on_kyc', label: 'Activate on KYC approval', kind: 'bool' },
+      { key: 'rb_points_preload', label: 'RB Points preload', kind: 'number', help: 'Points every consultant gets once when the account becomes active. 1 RB Point = ₹1. Set 0 to stop.' },
     ],
   },
   {
