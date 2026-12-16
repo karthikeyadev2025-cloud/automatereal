@@ -4231,3 +4231,9 @@ begin
     having count(*) > 1) g);
 end $$;
 revoke execute on function admin_duplicate_accounts() from anon;
+
+
+-- ============================================================ 20261216000013_packages_login_only.sql
+-- Package totals carry prices, so only signed-in users can read them.
+revoke execute on function list_packages() from public, anon;
+grant execute on function list_packages() to authenticated;
