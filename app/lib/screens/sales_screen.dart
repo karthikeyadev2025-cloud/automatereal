@@ -9,7 +9,9 @@ import '../theme.dart';
 import '../widgets/common.dart';
 
 class SalesScreen extends StatefulWidget {
-  const SalesScreen({super.key});
+  /// When set, the cart starts from this quote and "Update quote" saves a new revision.
+  final Json? editQuote;
+  const SalesScreen({super.key, this.editQuote});
   @override
   State<SalesScreen> createState() => _SalesScreenState();
 }
@@ -20,6 +22,9 @@ class _SalesScreenState extends State<SalesScreen> {
   Object? _error;
   String _plan = 'B2B';
   final Map<int, int> _qty = {};
+  List<Json> _packages = const [];
+  String? _package;
+  bool get _editing => widget.editQuote != null;
   // stays the same across retries of the same order so a timeout never creates a duplicate
   String _orderKey = const Uuid().v4();
 
@@ -34,12 +39,25 @@ class _SalesScreenState extends State<SalesScreen> {
     try {
       final d = await Api.dashboard();
       final plans = List<String>.from(d['sales']['plans']);
-      if (!plans.contains(_plan)) _plan = plans.first;
+      if (_editing) {
+        _plan = widget.editQuote!['plan'] ?? 'B2C';
+      } else if (!plans.contains(_plan)) {
+        _plan = plans.first;
+      }
       final p = await Api.products(plan: _plan);
+      final pk = await Api.packages().catchError((_) => <Json>[]);
       if (!mounted) return;
       setState(() {
         _dash = d;
         _products = p;
+        _packages = pk;
+        if (_editing && _qty.isEmpty) {
+          _package = widget.editQuote!['package_key'];
+          for (final it in List<Json>.from(widget.editQuote!['items'] ?? const [])) {
+            final id = it['product_id'] as int;
+            _qty[id] = (_qty[id] ?? 0) + (it['qty'] as int);
+          }
+        }
       });
     } catch (e) {
       if (mounted) setState(() => _error = e);
@@ -51,6 +69,7 @@ class _SalesScreenState extends State<SalesScreen> {
       _plan = plan;
       _products = null;
       _qty.clear();
+      _package = null;
     });
     try {
       final p = await Api.products(plan: plan);
@@ -64,7 +83,48 @@ class _SalesScreenState extends State<SalesScreen> {
   double get _bv => _qty.entries.fold(0, (s, e) => s + toD(_products!.firstWhere((p) => p['id'] == e.key)['bv']) * e.value);
   double get _mrp => _qty.entries.fold(0, (s, e) => s + toD(_products!.firstWhere((p) => p['id'] == e.key)['mrp']) * e.value);
 
+  void _applyPackage(Json pk) {
+    final next = <int, int>{};
+    for (final r in List<Json>.from(pk['rooms'] ?? const [])) {
+      for (final it in List<Json>.from(r['items'] ?? const [])) {
+        final id = it['product_id'] as int;
+        if (_products!.any((p) => p['id'] == id)) next[id] = (next[id] ?? 0) + (it['qty'] as int);
+      }
+    }
+    setState(() {
+      _qty
+        ..clear()
+        ..addAll(next);
+      _package = pk['key'];
+    });
+    toast(context, '${pk['name']} added: ${next.values.fold(0, (a, b) => a + b)} items. Change anything you like.');
+  }
+
+  List<Json> get _cartItems => _qty.entries.where((e) => e.value > 0).map((e) => <String, dynamic>{'product_id': e.key, 'qty': e.value}).toList();
+
+  Future<void> _quote() async {
+    final saved = await context.push<Json>('/quotes/new', extra: {
+      'items': _cartItems,
+      'package': _package,
+      'plan': _editing ? _plan : 'B2C',
+      if (_editing) 'quote': widget.editQuote,
+    });
+    if (saved == null || !mounted) return;
+    if (_editing) {
+      context.pop(saved);
+      return;
+    }
+    setState(() {
+      _qty.clear();
+      _package = null;
+    });
+    context.push('/quotes/${saved['id']}');
+  }
+
   Future<void> _checkout() async {
+    if (_dash?['sales']?['access'] != true) {
+      return toast(context, 'Buying unlocks after your account is active. You can still send quotes.', error: true);
+    }
     final result = await showModalBottomSheet<Json>(
       context: context,
       isScrollControlled: true,
@@ -87,6 +147,7 @@ class _SalesScreenState extends State<SalesScreen> {
     if (result == null || !mounted) return;
     setState(() {
       _qty.clear();
+      _package = null;
       _orderKey = const Uuid().v4();
     });
     await showDialog(
@@ -118,25 +179,61 @@ class _SalesScreenState extends State<SalesScreen> {
     final items = _qty.values.fold(0, (a, b) => a + b);
 
     return Scaffold(
+      appBar: _editing ? AppBar(title: const Text('Edit quote')) : null,
       body: SafeArea(
         child: RefreshIndicator(
           color: RA.teal,
           onRefresh: _load,
           child: ListView(padding: const EdgeInsets.only(bottom: 110), children: [
-            const BrandBar(),
-            PageTitle('Sales', subtitle: 'Create consultant sales orders quickly and accurately.', onRefresh: _load),
-            if (!access)
+            if (!_editing) const BrandBar(),
+            PageTitle(_editing ? 'Edit ${widget.editQuote!['quote_no']}' : 'Sales',
+                subtitle: _editing ? 'Change products, then update the quote.' : 'Buy, or send a quote to your client in a minute.', onRefresh: _load),
+            if (!access && !_editing)
               SectionCard(
-                color: RA.redSoft,
-                child: const Text('Sales access is not active yet. Complete KYC and wait for account activation to create orders.',
-                    style: TextStyle(color: RA.red, fontWeight: FontWeight.w500)),
+                color: RA.amberSoft,
+                child: const Text('Buying unlocks after your account is active. You can already send quotes to clients.',
+                    style: TextStyle(color: RA.amber, fontWeight: FontWeight.w600)),
+              ),
+            if (_packages.isNotEmpty)
+              SectionCard(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const CardHeader(icon: Icons.bolt_rounded, title: 'Fast quote', subtitle: 'Tap a home size to fill the cart room by room.'),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 92,
+                    child: ListView(scrollDirection: Axis.horizontal, children: [
+                      for (final pk in _packages)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 10),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(18),
+                            onTap: _products == null ? null : () => _applyPackage(pk),
+                            child: Container(
+                              width: 150,
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(18),
+                                gradient: _package == pk['key'] ? RA.navyGradient : null,
+                                color: _package == pk['key'] ? null : RA.tealSoft,
+                              ),
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                Text(pk['name'], style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: _package == pk['key'] ? Colors.white : RA.navy)),
+                                Text(pk['subtitle'] ?? '', style: TextStyle(fontSize: 12, color: _package == pk['key'] ? const Color(0xFFC9D6E3) : RA.muted)),
+                                Text(inr(pk['mrp_total']), style: TextStyle(fontWeight: FontWeight.w700, color: _package == pk['key'] ? RA.tealBright : RA.teal)),
+                              ]),
+                            ),
+                          ),
+                        ),
+                    ]),
+                  ),
+                ]),
               ),
             SectionCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const CardHeader(icon: Icons.add_shopping_cart_rounded, title: 'Create New POS Order', subtitle: 'Select eligible products and enter customer details.'),
+                const CardHeader(icon: Icons.add_shopping_cart_rounded, title: 'Products', subtitle: 'Pick products, then tap Quote for a client or Buy.'),
                 const SizedBox(height: 10),
                 KV('Eligible sale plan', '${sales['next_plan']} Plan', valueColor: RA.teal),
-                if (plans.length > 1) ...[
+                if (plans.length > 1 && !_editing) ...[
                   const SizedBox(height: 6),
                   Row(children: [
                     for (final p in plans) ...[
@@ -156,7 +253,7 @@ class _SalesScreenState extends State<SalesScreen> {
                   for (final p in _products!) _ProductRow(
                     p: p,
                     qty: _qty[p['id']] ?? 0,
-                    enabled: access,
+                    enabled: true,
                     onChanged: (n) => setState(() => n <= 0 ? _qty.remove(p['id']) : _qty[p['id'] as int] = n),
                   ),
                 const SizedBox(height: 8),
@@ -213,7 +310,22 @@ class _SalesScreenState extends State<SalesScreen> {
                       Text('or ${rbp(_subtotal)}', style: const TextStyle(color: RA.teal, fontWeight: FontWeight.w600, fontSize: 12.5)),
                     ]),
                   ),
-                  SizedBox(width: 160, child: FilledButton(style: FilledButton.styleFrom(backgroundColor: RA.teal), onPressed: _checkout, child: const Text('Continue'))),
+                  if (_editing)
+                    SizedBox(width: 170, child: FilledButton(style: FilledButton.styleFrom(backgroundColor: RA.teal), onPressed: _quote, child: const Text('Update quote')))
+                  else ...[
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), padding: const EdgeInsets.symmetric(horizontal: 14)),
+                      onPressed: _quote,
+                      icon: const Icon(Icons.request_quote_outlined, color: RA.teal),
+                      label: const Text('Quote', style: TextStyle(color: RA.teal)),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      style: FilledButton.styleFrom(backgroundColor: RA.teal, minimumSize: const Size(96, 48)),
+                      onPressed: _checkout,
+                      child: const Text('Buy'),
+                    ),
+                  ],
                 ]),
               ),
             ),

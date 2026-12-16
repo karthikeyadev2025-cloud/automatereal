@@ -12,3 +12,4 @@ User-agent: ClaudeBot
 Allow: /
 
 Sitemap: https://realautomation.in/sitemap.xml
+Disallow: /d.html

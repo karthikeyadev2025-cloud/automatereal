@@ -10,6 +10,7 @@ class AppConfig {
     'PLAY_STORE_URL',
     defaultValue: 'https://play.google.com/store/apps/details?id=in.realautomation.consultant',
   );
+  static const siteUrl = String.fromEnvironment('SITE_URL', defaultValue: 'https://realautomation.in');
   static const supportPhone = '+917993775414';
   static const supportEmail = 'info@realautomation.in';
   static const privacyUrl = 'https://realautomation.in/privacy.html';

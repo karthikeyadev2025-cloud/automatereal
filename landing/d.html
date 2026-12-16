@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Real Automation | Document</title>
+<link rel="icon" href="assets/icons/icon-32.png" sizes="32x32">
+<style>
+  :root { --navy: #0E2A47; --teal: #12A8B8; --muted: #66768A; --line: #DDE5EC; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #EEF2F6; font: 14px/1.45 Arial, Helvetica, sans-serif; color: #0F1B2A; }
+  .bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 10px; justify-content: center; padding: 12px; background: var(--navy); }
+  .bar button, .bar a { border: 0; border-radius: 10px; padding: 10px 16px; font: 600 14px Arial, sans-serif; cursor: pointer; text-decoration: none; }
+  .bar .p { background: #2EE6C9; color: var(--navy); }
+  .bar .s { background: rgba(255,255,255,.12); color: #fff; }
+  .page { width: 210mm; max-width: 100%; min-height: 297mm; margin: 18px auto; background: #fff; padding: 14mm 13mm; box-shadow: 0 6px 30px rgba(15,27,42,.12); }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; border-bottom: 3px solid var(--navy); padding-bottom: 12px; }
+  .head img { height: 54px; }
+  .head .seller { font-size: 12px; color: var(--muted); max-width: 300px; text-align: right; }
+  .head .seller b { color: var(--navy); font-size: 14px; display: block; }
+  h1 { margin: 16px 0 2px; font-size: 20px; color: var(--navy); letter-spacing: .02em; }
+  .meta { color: var(--muted); font-size: 12.5px; }
+  .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+  .parties div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  .parties small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+  th { background: var(--navy); color: #fff; padding: 7px 8px; text-align: left; font-weight: 600; }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.r, th.r { text-align: right; } td.c, th.c { text-align: center; }
+  tr.room td { background: #F1F6FA; font-weight: 700; color: var(--navy); }
+  td small { color: var(--muted); }
+  .totals { width: 300px; margin: 10px 0 0 auto; }
+  .totals td { border: 0; padding: 4px 8px; }
+  .totals tr.g td { border-top: 2px solid var(--navy); font-weight: 700; font-size: 15px; color: var(--navy); }
+  .words { margin-top: 8px; font-size: 12.5px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; font-size: 12px; color: #334; }
+  .two h3 { font-size: 12.5px; color: var(--navy); margin: 0 0 4px; }
+  .two ol { margin: 0; padding-left: 17px; }
+  .sign { margin-top: 36px; display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .sign div { text-align: center; min-width: 180px; border-top: 1px solid #99A; padding-top: 4px; }
+  .stamp { display: inline-block; border: 2px solid #C2410C; color: #C2410C; font-weight: 700; padding: 2px 10px; border-radius: 6px; margin-left: 10px; font-size: 13px; }
+  .foot { margin-top: 22px; text-align: center; font-size: 11px; color: var(--muted); }
+  .msg { max-width: 520px; margin: 80px auto; text-align: center; color: var(--muted); }
+  @media (max-width: 700px) { .page { padding: 18px 14px; min-height: 0; } .parties, .two { grid-template-columns: 1fr; } .head { flex-direction: column; } .head .seller { text-align: left; } }
+  @media print { body { background: #fff; } .bar { display: none; } .page { margin: 0; box-shadow: none; width: auto; min-height: 0; padding: 0; } @page { size: A4; margin: 12mm; } }
+</style>
+</head>
+<body>
+<div class="bar" id="bar" hidden>
+  <button class="p" onclick="window.print()">Print / Save as PDF</button>
+  <a class="s" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a>
+</div>
+<div id="root"><p class="msg">Loading…</p></div>
+<script src="config.js"></script>
+<script>
+(function () {
+  var cfg = window.RA_CONFIG || {};
+  var key = new URLSearchParams(location.search).get('k') || '';
+  var root = document.getElementById('root');
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var inr = function (n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var day = function (d) { return d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'; };
+
+  function words(num) {
+    var a = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    var b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    function two(n) { return n < 20 ? a[n] : b[Math.floor(n / 10)] + (n % 10 ? ' ' + a[n % 10] : ''); }
+    function three(n) { return (n >= 100 ? a[Math.floor(n / 100)] + ' Hundred' + (n % 100 ? ' ' : '') : '') + (n % 100 ? two(n % 100) : ''); }
+    var n = Math.round(num), out = [];
+    var cr = Math.floor(n / 10000000); n %= 10000000;
+    var lk = Math.floor(n / 100000); n %= 100000;
+    var th = Math.floor(n / 1000); n %= 1000;
+    if (cr) out.push(three(cr) + ' Crore');
+    if (lk) out.push(two(lk) + ' Lakh');
+    if (th) out.push(two(th) + ' Thousand');
+    if (n) out.push(three(n));
+    return (out.join(' ') || 'Zero') + ' Rupees Only';
+  }
+
+  function itemsTable(items, withRooms) {
+    var html = '<table><tr><th style="width:36px">#</th><th>Product</th><th class="c" style="width:50px">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr>';
+    var room = null, i = 0;
+    items.forEach(function (it) {
+      if (withRooms && it.room && it.room !== room) { room = it.room; html += '<tr class="room"><td colspan="5">' + esc(room) + '</td></tr>'; }
+      i += 1;
+      html += '<tr><td>' + i + '</td><td>' + esc(it.name) + '<br><small>' + esc(it.sku) + (it.gst_rate != null ? ' · GST ' + Number(it.gst_rate) + '%' : '') + '</small></td><td class="c">' + esc(it.qty) +
+        '</td><td class="r">' + inr(it.unit_price) + '</td><td class="r">' + inr(it.line_total) + '</td></tr>';
+    });
+    return html + '</table>';
+  }
+
+  var SPECS = ['Operating voltage: 230 V AC', 'Technology: capacitive touch, 1 million touches', 'Load: 6A max per channel; 16A for AC and geyser',
+    'Operating environment: 0 to 45 °C, 5% to 90% RH', 'Load type: LED, CFL, tube light, resistive load', 'App control on Android and iOS; voice control with Alexa and Google Home'];
+
+  function quote(d) {
+    var c = d.consultant || {};
+    document.title = 'Quote ' + d.quote_no + ' · ' + d.client_name;
+    return '<div class="page"><div class="head"><img src="assets/icons/logo-horizontal-on-light.svg" alt="Real Automation">' +
+      '<div class="seller"><b>Real Automation</b>A unit of RB A to Z Services<br>info@realautomation.in · realautomation.in</div></div>' +
+      '<h1>QUOTATION' + (d.status === 'converted' ? '<span class="stamp" style="border-color:#0F9D6B;color:#0F9D6B">ACCEPTED</span>' : '') + '</h1>' +
+      '<div class="meta">No. ' + esc(d.quote_no) + (d.revision > 1 ? ' (rev ' + d.revision + ')' : '') + ' · Date ' + day(d.updated_at || d.created_at) + ' · Valid until ' + day(d.valid_until) + '</div>' +
+      '<div class="parties"><div><small>Quotation for</small><b>' + esc(d.client_name) + '</b><br>' + esc(d.client_phone) + (d.client_email ? '<br>' + esc(d.client_email) : '') +
+      ([d.billing_address, d.city, d.state, d.pincode].filter(Boolean).length ? '<br>' + esc([d.billing_address, d.city, d.state, d.pincode].filter(Boolean).join(', ')) : '') +
+      (d.client_gstin ? '<br>GSTIN ' + esc(d.client_gstin) : '') + (d.site_address ? '<br><small style="margin-top:6px">Site address</small>' + esc(d.site_address) : '') + '</div>' +
+      '<div><small>Your consultant</small><b>' + esc(c.name) + '</b><br>' + esc(c.phone) + (c.code ? '<br>Consultant ID ' + esc(c.code) : '') + '</div></div>' +
+      itemsTable(d.items || [], true) +
+      '<table class="totals"><tr><td>Taxable value</td><td class="r">' + inr(d.taxable_value) + '</td></tr><tr><td>GST</td><td class="r">' + inr(d.gst_amount) + '</td></tr>' +
+      '<tr class="g"><td>Total</td><td class="r">' + inr(d.total) + '</td></tr></table>' +
+      '<div class="words"><b>Amount in words:</b> ' + words(d.total) + '</div>' +
+      '<div class="two"><div><h3>Terms and conditions</h3><ol>' + (d.terms || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
+      '<div><h3>Technical specifications</h3><ol>' + SPECS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div></div>' +
+      '<div class="sign"><span>Prices include GST.</span><div>Authorised signature</div></div>' +
+      '<div class="foot">Real Automation · A unit of RB A to Z Services · +91 799 377 5414 · info@realautomation.in</div></div>';
+  }
+
+  function invoice(d) {
+    var s = d.seller || {}, b = d.buyer || {}, bank = s.bank || { account_name: s.bank_name, account_no: s.bank_account_no, ifsc: s.bank_ifsc, branch: s.bank_branch };
+    document.title = 'Invoice ' + d.invoice_no + ' · ' + (b.name || '');
+    var igst = Number(d.igst) > 0;
+    return '<div class="page"><div class="head"><div><b style="font-size:17px;color:#0E2A47">' + esc(s.name) + '</b><br><span class="meta">' + esc(s.address) +
+      (s.gstin ? '<br>GSTIN ' + esc(s.gstin) : '') + (s.state ? ' · State ' + esc(s.state) + (s.state_code ? ' (' + esc(s.state_code) + ')' : '') : '') +
+      '<br>' + esc([s.phone, s.email].filter(Boolean).join(' · ')) + '</span></div>' +
+      '<div class="seller"><b>Sold through</b>Real Automation<br>Consultant ' + esc((d.consultant || {}).name) + '<br>' + esc((d.consultant || {}).phone) + '</div></div>' +
+      '<h1>TAX INVOICE' + (d.cancelled ? '<span class="stamp">CANCELLED</span>' : '') + '</h1>' +
+      '<div class="meta">Invoice no. ' + esc(d.invoice_no) + ' · Date ' + day(d.invoice_date) + ' · Order ' + esc(d.order_no) +
+      ' · Place of supply ' + esc(b.state || s.state || '') + '</div>' +
+      '<div class="parties"><div><small>Billed to</small><b>' + esc(b.name) + '</b><br>' + esc(b.phone) + (b.email ? '<br>' + esc(b.email) : '') +
+      (b.address ? '<br>' + esc(b.address) : '') + (b.gstin ? '<br>GSTIN ' + esc(b.gstin) : '') + '</div>' +
+      '<div><small>Shipped to</small>' + esc(b.site_address || b.address || '') + '</div></div>' +
+      itemsTable(d.items || [], false) +
+      '<table class="totals"><tr><td>Taxable value</td><td class="r">' + inr(d.taxable_value) + '</td></tr>' +
+      (igst ? '<tr><td>IGST</td><td class="r">' + inr(d.igst) + '</td></tr>'
+            : '<tr><td>CGST</td><td class="r">' + inr(d.cgst) + '</td></tr><tr><td>SGST</td><td class="r">' + inr(d.sgst) + '</td></tr>') +
+      '<tr class="g"><td>Invoice total</td><td class="r">' + inr(d.total) + '</td></tr></table>' +
+      '<div class="words"><b>Amount in words:</b> ' + words(d.total) + '</div>' +
+      (bank.account_no ? '<div class="two"><div><h3>Bank details</h3>' + esc(bank.account_name) + '<br>A/c ' + esc(bank.account_no) + '<br>IFSC ' + esc(bank.ifsc) + (bank.branch ? '<br>' + esc(bank.branch) : '') + '</div><div></div></div>' : '') +
+      '<div class="sign"><span>This is a computer generated invoice.</span><div>For ' + esc(s.name) + '<br>Authorised signatory</div></div></div>';
+  }
+
+  if (!key || !cfg.SUPABASE_URL) { root.innerHTML = '<p class="msg">This link is not valid.</p>'; return; }
+  fetch(cfg.SUPABASE_URL + '/rest/v1/rpc/public_document', {
+    method: 'POST',
+    headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + cfg.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_key: key }),
+  }).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !d.type) { root.innerHTML = '<p class="msg">This document was not found. Ask your consultant for a new link.</p>'; return; }
+    root.innerHTML = d.type === 'quote' ? quote(d) : invoice(d);
+    document.getElementById('bar').hidden = false;
+    var label = d.type === 'quote' ? 'Quote ' + d.quote_no : 'Invoice ' + d.invoice_no;
+    document.getElementById('wa').href = 'https://wa.me/?text=' + encodeURIComponent(label + ' from Real Automation: ' + location.href);
+  }).catch(function () { root.innerHTML = '<p class="msg">Could not load the document. Check your internet connection and try again.</p>'; });
+})();
+</script>
+</body>
+</html>

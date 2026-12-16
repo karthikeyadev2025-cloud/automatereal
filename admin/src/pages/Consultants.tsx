@@ -125,12 +125,12 @@ function AddConsultant({ open, onClose, onDone }: { open: boolean; onClose: () =
           </select>
         </Field>
         <Field label="Full name"><input value={f.full_name} onChange={(e) => set('full_name', e.target.value)} required /></Field>
-        <Field label="Mobile"><input value={f.phone} onChange={(e) => set('phone', e.target.value)} required inputMode="tel" /></Field>
-        <Field label="Email (login)"><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} required /></Field>
+        <Field label="Mobile (login ID)" hint="The consultant signs in with this mobile number and the password below."><input value={f.phone} onChange={(e) => set('phone', e.target.value)} required inputMode="tel" pattern="[0-9 +]{10,14}" /></Field>
+        <Field label="Email (optional)"><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} /></Field>
         <Field label="Temporary password" hint="8+ characters. Share it with the consultant."><input value={f.password} onChange={(e) => set('password', e.target.value)} required minLength={8} /></Field>
         {f.kind === 'consultant' && (
           <>
-            <Field label="Sponsor consultant ID" hint={sponsor}><input value={f.sponsor_code} onChange={(e) => checkSponsor(e.target.value)} required /></Field>
+            <Field label="Sponsor ID or sponsor mobile" hint={sponsor}><input value={f.sponsor_code} onChange={(e) => checkSponsor(e.target.value)} required /></Field>
             <Field label="Placement">
               <select value={f.leg} onChange={(e) => set('leg', e.target.value)}>
                 <option value="">Sponsor's preference / weaker team</option>

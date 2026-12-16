@@ -63,7 +63,8 @@
     { name: "IR Nano Remote (9 Switch + 2 Fan)", description: "Pocket IR remote for touch panels: 9 switches and 2 fan regulators..", image_url: '/img/products/39-ir-nano-remote-9-switch-2-fan.jpg', mrp: 590 },
     { name: "IR Remote (20 Switch + 2 Fan + 2 Dimmer)", description: "IR remote for 20 switches, 2 fan regulators and 2 dimmers, with master on/off, child lock and backlight off..", image_url: '/img/products/40-ir-remote-20-switch-2-fan-2-dimmer.jpg', mrp: 826 },
     { name: "ESP DC-DC Wi-Fi Module", description: "ESP Wi-Fi module with on-board DC-DC supply, for retrofitting and custom smart switch builds..", image_url: '/img/products/41-esp-dc-dc-wi-fi-module.jpg', mrp: 472 },
-    { name: "IoT Development Board (4 Switch + 1 Fan, with API)", description: "IoT development board with 4 switch channels and 1 fan regulator, with API access, for developers and OEM projects.", image_url: '/img/products/42-iot-development-board-4-switch-1-fan-with-api.jpg', mrp: 29500 }
+    { name: "IoT Development Board (4 Switch + 1 Fan, with API)", description: "IoT development board with 4 switch channels and 1 fan regulator, with API access, for developers and OEM projects.", image_url: '/img/products/42-iot-development-board-4-switch-1-fan-with-api.jpg', mrp: 29500 },
+    { name: "Alexa Voice Speaker", description: "Smart speaker for voice control of lights, fans and curtains in a room.", image_url: '/img/products/43-alexa-voice-speaker.jpg', mrp: 5309 }
   ];
   const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
   const img = (u) => {

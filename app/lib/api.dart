@@ -37,31 +37,45 @@ class Api {
   // ---------- auth
   static Future<Json> checkSponsor(String code) async => Json.from(await _rpc('check_sponsor', {'p_code': code.trim()}));
 
-  static Future<void> signIn(String email, String password) async {
-    await db.auth.signInWithPassword(email: email.trim(), password: password);
+  /// Mobile number is the login ID.
+  static String loginEmail(String mobile) {
+    final d = mobile.replaceAll(RegExp(r'\D'), '');
+    return '${d.length > 10 ? d.substring(d.length - 10) : d}@m.realautomation.in';
   }
 
-  static Future<void> register({
+  static Future<void> signIn(String mobile, String password) async {
+    await db.auth.signInWithPassword(email: loginEmail(mobile), password: password);
+  }
+
+  static Future<String> register({
     required String fullName,
     required String phone,
-    required String email,
+    String? email,
     required String password,
     required String sponsorCode,
     String? leg,
     String? city,
     String? state,
   }) async {
-    await db.auth.signUp(email: email.trim(), password: password, data: {
-      'full_name': fullName.trim(),
-      'phone': phone.trim(),
-      'sponsor_code': sponsorCode.trim().toUpperCase(),
-      if (leg != null && leg.isNotEmpty) 'leg': leg,
-      'city': city,
-      'state': state,
-    });
+    try {
+      final r = await db.functions.invoke('register', body: {
+        'full_name': fullName.trim(),
+        'phone': phone.trim(),
+        'email': (email ?? '').trim(),
+        'password': password,
+        'sponsor_code': sponsorCode.trim(),
+        if (leg != null && leg.isNotEmpty) 'leg': leg,
+        'city': city,
+        'state': state,
+      });
+      final data = r.data is Map ? Json.from(r.data as Map) : <String, dynamic>{};
+      if (data['error'] != null) throw ApiError(data['error'].toString());
+      return (data['sponsor'] ?? '').toString();
+    } on FunctionException catch (e) {
+      final d = e.details;
+      throw ApiError(d is Map && d['error'] != null ? d['error'].toString() : 'Could not create the account. Please try again.');
+    }
   }
-
-  static Future<void> resetPassword(String email) => db.auth.resetPasswordForEmail(email.trim());
 
   static Future<void> changePassword(String password) => db.auth.updateUser(UserAttributes(password: password));
 
@@ -109,11 +123,33 @@ class Api {
 
   static Future<List<Json>> banners() async => List<Json>.from(await db.from('banners').select().eq('is_active', true).order('sort'));
 
-  static Future<List<Json>> myOrders({int limit = 50}) async => List<Json>.from(await db
-      .from('orders')
-      .select('id,order_no,plan,customer_name,customer_phone,total,discount,total_bv,status,created_at,items:order_items(name,qty,line_total)')
-      .order('created_at', ascending: false)
-      .limit(limit));
+  static Future<List<Json>> myOrders({int limit = 100}) async => List<Json>.from(await _rpc('my_orders', {'p_limit': limit}));
+
+  // ---------- quotes and leads
+  static Future<List<Json>> packages() async => List<Json>.from(await _rpc('list_packages'));
+
+  static Future<List<Json>> myQuotes({String? status, String? search}) async =>
+      List<Json>.from(await _rpc('my_quotes', {'p_status': status, 'p_search': (search ?? '').trim().isEmpty ? null : search!.trim()}));
+
+  static Future<Json> quote(String id) async => Json.from(await _rpc('quote_detail', {'p_id': id}));
+
+  static Future<Json> saveQuote({String? id, required String plan, required List<Json> items, required Json client, String? package, String? notes}) async =>
+      Json.from(await _rpc('save_quote', {
+        'p_id': id,
+        'p_plan': plan,
+        'p_items': items,
+        'p_client': client,
+        'p_package': package,
+        'p_notes': notes,
+      }));
+
+  static Future<Json> addFollowup(String id, {String? status, String? note, DateTime? next}) async =>
+      Json.from(await _rpc('add_quote_followup', {'p_id': id, 'p_status': status, 'p_note': note, 'p_next': _d(next)}));
+
+  static Future<Json> convertQuote(String id, Json payment, String idempotencyKey) async =>
+      Json.from(await _rpc('convert_quote', {'p_id': id, 'p_payment': payment, 'p_idempotency_key': idempotencyKey}));
+
+  static String documentUrl(String shareKey) => '${AppConfig.siteUrl}/d.html?k=$shareKey';
 
   static Future<List<Json>> notifications() async =>
       List<Json>.from(await db.from('notifications').select().order('created_at', ascending: false).limit(100));
@@ -162,9 +198,11 @@ class Api {
   static String? _d(DateTime? d) => d == null ? null : '${d.year}-${_pad(d.month)}-${_pad(d.day)}';
   static String _pad(int n) => n.toString().padLeft(2, '0');
 
-  static String imageUrl(String? path) {
+  static String imageUrl(String? path, {bool small = true}) {
     if (path == null || path.isEmpty) return '';
     if (path.startsWith('http')) return path;
+    final m = RegExp(r'^/img/products/(\d{2}-[a-z0-9-]+)\.jpg$').firstMatch(path);
+    if (small && m != null) return '${AppConfig.siteAssetsUrl}/img/products/sm/${m.group(1)}.webp';
     return '${AppConfig.siteAssetsUrl}$path';
   }
 }

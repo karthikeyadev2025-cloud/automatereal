@@ -249,6 +249,13 @@ class StatusChip extends StatelessWidget {
     'returned': (RA.red, RA.redSoft),
     'reversed': (RA.red, RA.redSoft),
     'suspended': (RA.red, RA.redSoft),
+    'won': (RA.green, Color(0xFFE3F6EE)),
+    'converted': (RA.green, Color(0xFFE3F6EE)),
+    'dispatched': (RA.teal, RA.tealSoft),
+    'sent': (RA.teal, RA.tealSoft),
+    'follow_up': (RA.amber, RA.amberSoft),
+    'packed': (RA.amber, RA.amberSoft),
+    'lost': (RA.red, RA.redSoft),
   };
 
   @override

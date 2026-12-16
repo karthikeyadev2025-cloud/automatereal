@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { rpc, supabase } from '../lib/supabase';
+import { callFunction, rpc, supabase } from '../lib/supabase';
 import { date, dateTime, inr, label, num } from '../lib/format';
 import { Badge, Card, Field, Loadable, Modal, Page, Stat, useAction, useLoad } from '../components/ui';
 import { useAuth } from '../lib/auth';
@@ -14,6 +14,10 @@ export default function ConsultantDetail() {
   const [reject, setReject] = useState(false);
   const [note, setNote] = useState('');
   const [amount, setAmount] = useState('');
+  const [pwOpen, setPwOpen] = useState(false);
+  const [pw, setPw] = useState('');
+  const role = useAuth().admin?.role;
+  const canReset = role === 'super_admin' || role === 'admin' || role === 'support';
 
   const c = d?.consultant;
   const k = d?.kyc;
@@ -32,6 +36,7 @@ export default function ConsultantDetail() {
       sub={c ? `${c.code} · joined ${date(c.joined_at)}` : undefined}
       actions={c && <>
         <Link className="btn ghost" to={`/genealogy/${c.id}`}>View team tree</Link>
+        {canReset && <button className="btn ghost" onClick={() => setPwOpen(true)}>Reset password</button>}
         {isSuper && <button className="btn ghost" onClick={() => setAdj(true)}>Add adjustment</button>}
         {c.status !== 'active' && <button className="btn" disabled={busy} onClick={() => setStatus('active')}>Activate</button>}
         {c.status === 'active' && <button className="btn danger" disabled={busy} onClick={() => confirm('Suspend this consultant? They will lose sales access and payouts.') && setStatus('suspended')}>Suspend</button>}
@@ -53,7 +58,7 @@ export default function ConsultantDetail() {
               <Card title="Profile">
                 <div className="kv">
                   <div><span>Status</span><b><Badge value={c.status} /></b></div>
-                  <div><span>Mobile</span><b>{c.phone}</b></div>
+                  <div><span>Mobile (login ID)</span><b>{c.phone}</b></div>
                   <div><span>Email</span><b>{c.email ?? '—'}</b></div>
                   <div><span>City / State</span><b>{[c.city, c.state].filter(Boolean).join(', ') || '—'}</b></div>
                   <div><span>Sponsor</span><b>{d.sponsor ? <Link to={`/consultants/${d.sponsor.id}`}>{d.sponsor.name} ({d.sponsor.code})</Link> : 'Company root'}</b></div>
@@ -155,6 +160,18 @@ export default function ConsultantDetail() {
             }}>Reject</button>
           </div>
         </div>
+      </Modal>
+      <Modal open={pwOpen} onClose={() => setPwOpen(false)} title="Reset login password">
+        <form className="form-grid" onSubmit={async (e) => {
+          e.preventDefault();
+          const ok = await run(() => callFunction('admin-create-user', { action: 'reset_password', consultant_id: id, password: pw }), 'Password changed. Share it with the consultant.');
+          if (ok) { setPwOpen(false); setPw(''); }
+        }}>
+          <Field label="New password" hint={`They sign in with ${c?.phone ?? 'their mobile number'} and this password.`}>
+            <input required minLength={8} value={pw} onChange={(e) => setPw(e.target.value)} />
+          </Field>
+          <div className="form-actions"><button type="button" className="btn ghost" onClick={() => setPwOpen(false)}>Cancel</button><button className="btn" disabled={busy}>Save</button></div>
+        </form>
       </Modal>
     </Page>
   );

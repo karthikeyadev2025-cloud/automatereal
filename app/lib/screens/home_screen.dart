@@ -134,7 +134,7 @@ class HomeScreen extends StatelessWidget {
                   _Quick(icon: Icons.add_shopping_cart_rounded, label: 'New sale', onTap: () => context.go('/sales')),
                   _Quick(icon: Icons.person_add_alt_1_rounded, label: 'Refer', onTap: () => shareReferral(c)),
                   _Quick(icon: Icons.account_tree_rounded, label: 'My team', onTap: () => context.go('/team')),
-                  _Quick(icon: Icons.workspace_premium_rounded, label: 'Rank & plan', onTap: () => context.push('/rank')),
+                  _Quick(icon: Icons.request_quote_rounded, label: 'Quotes', onTap: () => context.push('/quotes')),
                 ]),
               ),
               Padding(

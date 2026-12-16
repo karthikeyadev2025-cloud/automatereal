@@ -48,7 +48,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         if (!mounted) return;
         setState(() {
           _sponsorOk = r['ok'] == true;
-          _sponsorName = _sponsorOk ? 'Sponsor: ${r['name']}' : 'No active consultant with this ID';
+          _sponsorName = _sponsorOk ? 'Sponsor: ${r['name']} (${r['code']})' : 'No active consultant with this ID or mobile';
         });
       } catch (_) {}
     });
@@ -56,11 +56,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
-    if (!_sponsorOk) return toast(context, 'Enter a valid sponsor ID', error: true);
+    if (!_sponsorOk) return toast(context, 'Enter a valid sponsor ID or mobile number', error: true);
     if (!_agree) return toast(context, 'Please accept the terms to continue', error: true);
     setState(() => _busy = true);
     try {
-      await Api.register(
+      final sponsor = await Api.register(
         fullName: _name.text,
         phone: _phone.text,
         email: _email.text,
@@ -70,20 +70,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         city: _city.text,
         state: _state.text,
       );
-      if (!mounted) return;
-      if (Api.isSignedIn) {
-        Push.register();
-      } else {
-        await showDialog(
-          context: context,
-          builder: (_) => AlertDialog(
-            title: const Text('Verify your email'),
-            content: Text('We sent a confirmation link to ${_email.text.trim()}. Open it, then sign in.'),
-            actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
-          ),
-        );
-        if (mounted) context.go('/login');
-      }
+      await Api.signIn(_phone.text, _password.text);
+      Push.register();
+      if (mounted) toast(context, sponsor.isEmpty ? 'Welcome to Real Automation' : 'Welcome! You joined $sponsor\'s team.');
     } catch (e) {
       var msg = friendlyError(e);
       if (msg.toLowerCase().contains('database error')) msg = 'Could not register. This mobile number may already be registered.';
@@ -96,7 +85,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Join Real Automation'), leading: BackButton(onPressed: () => context.go('/login'))),
+      appBar: AppBar(title: const Text('Create your profile'), leading: BackButton(onPressed: () => context.go('/login'))),
       body: SafeArea(
         child: Form(
           key: _form,
@@ -106,7 +95,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               textCapitalization: TextCapitalization.characters,
               onChanged: _check,
               decoration: InputDecoration(
-                labelText: 'Sponsor consultant ID',
+                labelText: 'Sponsor ID or sponsor mobile number',
                 prefixIcon: const Icon(Icons.badge_outlined),
                 helperText: _sponsorName,
                 helperStyle: TextStyle(color: _sponsorOk ? RA.green : RA.red, fontWeight: FontWeight.w600),
@@ -124,11 +113,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
             TextFormField(controller: _name, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Full name (as on PAN)'),
                 validator: (v) => (v ?? '').trim().length >= 3 ? null : 'Required'),
             const SizedBox(height: 14),
-            TextFormField(controller: _phone, keyboardType: TextInputType.phone, maxLength: 10, decoration: const InputDecoration(labelText: 'Mobile number', prefixText: '+91 ', counterText: ''),
+            TextFormField(controller: _phone, keyboardType: TextInputType.phone, maxLength: 10, decoration: const InputDecoration(labelText: 'Mobile number (your login ID)', prefixText: '+91 ', counterText: ''),
                 validator: (v) => RegExp(r'^[6-9]\d{9}$').hasMatch((v ?? '').trim()) ? null : 'Enter a 10 digit mobile number'),
             const SizedBox(height: 14),
-            TextFormField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email (used to sign in)'),
-                validator: (v) => (v ?? '').contains('@') ? null : 'Enter a valid email'),
+            TextFormField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email (optional)'),
+                validator: (v) => (v ?? '').trim().isEmpty || RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v!.trim()) ? null : 'Enter a valid email or leave it empty'),
             const SizedBox(height: 14),
             Row(children: [
               Expanded(child: TextFormField(controller: _city, decoration: const InputDecoration(labelText: 'City'))),

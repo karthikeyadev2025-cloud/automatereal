@@ -64,17 +64,30 @@ Products in `seed.sql` have placeholder MRPs. GST is per product (18% default); 
    - `supabase/migrations/20261206000005_super_admin_pricing.sql`
    - `supabase/migrations/20261206000006_api_grants.sql`
    - `supabase/seed.sql`
-4. Authentication → Providers → Email: keep enabled. Turn **Confirm email** off if you want consultants to sign in right after registering.
+   - `supabase/migrations/20261214000007_price_list.sql`
+   - `supabase/migrations/20261214000008_rb_points.sql`
+   - `supabase/migrations/20261216000009_quotes_dispatch_dve.sql`
+4. Authentication → Providers → Email: keep enabled. Consultants sign in with their **mobile number** and password; accounts are created by the `register` function, so no confirmation email is involved.
 5. Authentication → URL configuration: set Site URL to your admin URL.
 6. Deploy the edge functions:
    ```bash
    supabase link --project-ref YOUR_REF
    supabase functions deploy admin-create-user
+   supabase functions deploy register --no-verify-jwt
    supabase functions deploy send-push --no-verify-jwt
+   supabase functions deploy send-email --no-verify-jwt
    supabase secrets set FCM_SERVICE_ACCOUNT="$(cat firebase-service-account.json | tr -d '\n')"
    supabase secrets set WEBHOOK_SECRET="$(openssl rand -hex 24)"
+   supabase secrets set RESEND_API_KEY=re_xxx MAIL_FROM="Real Automation <quotes@realautomation.in>" SITE_URL=https://realautomation.in
    ```
 7. Database → Webhooks → Create: table `notifications`, event **Insert**, type **Supabase Edge Function** → `send-push`, add HTTP header `x-webhook-secret` = the same WEBHOOK_SECRET.
+8. Database → Webhooks → Create: table `email_outbox`, event **Insert**, type **Supabase Edge Function** → `send-email`, same `x-webhook-secret` header.
+9. Resend: add and verify the domain `realautomation.in` (DNS records from Resend), create an API key, set it as `RESEND_API_KEY`.
+
+### DVE Automation panel
+Super admin → Staff → **Add staff** with role *DVE Automation head*. That login opens the same admin URL but sees only
+Dispatch & LR, the account with Real Automation and *My team*, where the head adds DVE staff. DVE logins never see
+consultants, earnings, payouts or the network.
 
 ### First super admin
 Create a user in Authentication → Users (email + password), copy its UUID, then run:

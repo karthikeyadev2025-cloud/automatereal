@@ -1,6 +1,6 @@
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { useAuth } from './lib/auth';
+import { isDveRole, useAuth } from './lib/auth';
 import { Spinner } from './components/ui';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -21,14 +21,24 @@ import MonthlyClosing from './pages/MonthlyClosing';
 import Staff from './pages/Staff';
 import AuditLog from './pages/AuditLog';
 import Points from './pages/Points';
+import Quotes from './pages/Quotes';
+import Packages from './pages/Packages';
+import Dispatch from './pages/Dispatch';
+import DveAccount from './pages/DveAccount';
+import Emails from './pages/Emails';
 
 const nav = [
   { group: 'Overview', items: [['/', 'Dashboard', '◧']] },
   { group: 'Network', items: [['/consultants', 'Consultants', '👥'], ['/genealogy', 'Genealogy', '🌳']] },
-  { group: 'Business', items: [['/orders', 'Orders', '🧾'], ['/points', 'RB Points', '🪙'], ['/products', 'Products', '📦'], ['/leads', 'Leads', '📨']] },
+  { group: 'Business', items: [['/orders', 'Orders', '🧾'], ['/quotes', 'Quotes & Leads', '📝'], ['/points', 'RB Points', '🪙'], ['/products', 'Products', '📦'], ['/packages', 'Fast quote packages', '🏠'], ['/leads', 'Website enquiries', '📨']] },
+  { group: 'DVE Automation', items: [['/dispatch', 'Dispatch & LR', '🚚'], ['/dve-account', 'DVE account', '📒'], ['/emails', 'Emails', '✉']] },
   { group: 'Compensation', items: [['/settings', 'Compensation Plan', '⚙'], ['/ranks', 'Ranks', '🎖'], ['/closings', 'Weekly Matching', '📅'], ['/monthly', 'Monthly Closing', '🗓'], ['/payouts', 'Payouts', '💸'], ['/emi', 'EMI Claims', '🚗'], ['/rewards', 'Rewards', '🏆']] },
   { group: 'System', items: [['/notifications', 'Notifications', '🔔'], ['/staff', 'Staff', '🛡'], ['/audit', 'Audit Log', '📜']] },
 ] as const;
+
+const dveNav = (head: boolean) => [
+  { group: 'DVE Automation', items: [['/dispatch', 'Dispatch & LR', '🚚'], ...(head ? [['/dve-account', 'Account with Real Automation', '📒'], ['/staff', 'My team', '🛡']] : [])] },
+] as { group: string; items: string[][] }[];
 
 export default function App() {
   const { session, admin, ready, signOut } = useAuth();
@@ -55,7 +65,7 @@ export default function App() {
       <aside className="side">
         <div className="side-brand"><img src="/logo-horizontal-on-dark.svg" alt="Real Automation" /></div>
         <nav>
-          {nav.map((g) => (
+          {(isDveRole(admin.role) ? dveNav(admin.role === 'dve_admin') : (nav as unknown as { group: string; items: string[][] }[])).map((g) => (
             <div key={g.group} className="nav-group">
               <p>{g.group}</p>
               {g.items.map(([to, text, icon]) => (
@@ -73,9 +83,17 @@ export default function App() {
       <main className="main">
         <header className="topbar">
           <button className="icon-btn burger" onClick={() => setMenu(true)} aria-label="Open menu">☰</button>
-          <span className="muted">Super Admin Panel</span>
+          <span className="muted">{isDveRole(admin.role) ? 'DVE Automation Panel' : 'Super Admin Panel'}</span>
         </header>
-        <Routes>
+        {isDveRole(admin.role) ? (
+          <Routes>
+            <Route path="/dispatch" element={<Dispatch />} />
+            {admin.role === 'dve_admin' && <Route path="/dve-account" element={<DveAccount />} />}
+            {admin.role === 'dve_admin' && <Route path="/staff" element={<Staff />} />}
+            <Route path="*" element={<Navigate to="/dispatch" />} />
+          </Routes>
+        ) : (
+          <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/consultants" element={<Consultants />} />
           <Route path="/consultants/:id" element={<ConsultantDetail />} />
@@ -95,8 +113,14 @@ export default function App() {
           <Route path="/monthly" element={<MonthlyClosing />} />
           <Route path="/staff" element={<Staff />} />
           <Route path="/audit" element={<AuditLog />} />
+          <Route path="/quotes" element={<Quotes />} />
+          <Route path="/packages" element={<Packages />} />
+          <Route path="/dispatch" element={<Dispatch />} />
+          <Route path="/dve-account" element={<DveAccount />} />
+          <Route path="/emails" element={<Emails />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
+        )}
       </main>
     </div>
   );

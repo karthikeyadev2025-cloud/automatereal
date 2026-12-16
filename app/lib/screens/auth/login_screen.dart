@@ -1,7 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../api.dart';
+import '../../config.dart';
 import '../../push.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
@@ -14,7 +16,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _form = GlobalKey<FormState>();
-  final _email = TextEditingController();
+  final _mobile = TextEditingController();
   final _password = TextEditingController();
   bool _busy = false;
   bool _hide = true;
@@ -23,7 +25,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
     try {
-      await Api.signIn(_email.text, _password.text);
+      await Api.signIn(_mobile.text, _password.text);
       Push.register();
     } catch (e) {
       if (mounted) toast(context, friendlyError(e), error: true);
@@ -33,13 +35,10 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _forgot() async {
-    if (!_email.text.contains('@')) return toast(context, 'Enter your email first', error: true);
-    try {
-      await Api.resetPassword(_email.text);
-      if (mounted) toast(context, 'Password reset link sent to ${_email.text.trim()}');
-    } catch (e) {
-      if (mounted) toast(context, friendlyError(e), error: true);
-    }
+    final m = _mobile.text.replaceAll(RegExp(r'\D'), '');
+    final text = 'Hi, please reset my Real Automation app password.${m.length >= 10 ? ' My registered mobile number is $m.' : ''}';
+    await launchUrl(Uri.parse('https://wa.me/${AppConfig.supportPhone.replaceAll('+', '')}?text=${Uri.encodeComponent(text)}'),
+        mode: LaunchMode.externalApplication);
   }
 
   @override
@@ -66,14 +65,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Text('Welcome back', style: heading.copyWith(fontSize: 24)),
                       const SizedBox(height: 4),
-                      const Text('Sign in to manage your sales, team and earnings.', style: TextStyle(color: RA.muted)),
+                      const Text('Sign in with your registered mobile number.', style: TextStyle(color: RA.muted)),
                       const SizedBox(height: 22),
                       TextFormField(
-                        controller: _email,
-                        keyboardType: TextInputType.emailAddress,
-                        autofillHints: const [AutofillHints.email],
-                        decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.mail_outline)),
-                        validator: (v) => v != null && v.contains('@') ? null : 'Enter a valid email',
+                        controller: _mobile,
+                        keyboardType: TextInputType.phone,
+                        maxLength: 10,
+                        autofillHints: const [AutofillHints.telephoneNumberNational],
+                        decoration: const InputDecoration(labelText: 'Mobile number', prefixText: '+91 ', prefixIcon: Icon(Icons.phone_android_rounded), counterText: ''),
+                        validator: (v) => RegExp(r'^\d{10}$').hasMatch((v ?? '').trim()) ? null : 'Enter your 10 digit mobile number',
                       ),
                       const SizedBox(height: 14),
                       TextFormField(
@@ -86,7 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined), onPressed: () => setState(() => _hide = !_hide)),
                         ),
-                        validator: (v) => (v ?? '').length >= 6 ? null : 'Enter your password',
+                        validator: (v) => (v ?? '').isNotEmpty ? null : 'Enter your password',
                       ),
                       Align(alignment: Alignment.centerRight, child: TextButton(onPressed: _forgot, child: const Text('Forgot password?'))),
                       const SizedBox(height: 6),
@@ -100,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextButton(
                     onPressed: () => context.go('/register'),
                     child: const Text.rich(TextSpan(text: 'New consultant? ', style: TextStyle(color: Color(0xFFC9D6E3)), children: [
-                      TextSpan(text: 'Join with a sponsor ID', style: TextStyle(color: RA.tealBright, fontWeight: FontWeight.w600)),
+                      TextSpan(text: 'Create your profile', style: TextStyle(color: RA.tealBright, fontWeight: FontWeight.w600)),
                     ])),
                   ),
                 ]),

@@ -15,6 +15,7 @@ class MoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <(IconData, String, String, String)>[
+      (Icons.request_quote_rounded, 'Quotes & Leads', 'Client quotes, follow-ups and orders', '/quotes'),
       (Icons.toll_rounded, 'RB Points', 'Wallet balance, history and how to add points', '/points'),
       (Icons.workspace_premium_rounded, 'My Rank & Plan', 'Rank, matching %, performance slab and pools', '/rank'),
       (Icons.bar_chart_rounded, 'Business Volume Summary', 'Week, month, lifetime or any date range', '/bv'),

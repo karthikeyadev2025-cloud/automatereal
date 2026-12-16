@@ -25,6 +25,9 @@ import 'screens/splash_screen.dart';
 import 'screens/team_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'screens/points_screen.dart';
+import 'screens/quote_detail_screen.dart';
+import 'screens/quote_form_screen.dart';
+import 'screens/quotes_screen.dart';
 
 class _AuthNotifier extends ChangeNotifier {
   late final StreamSubscription _sub;
@@ -79,6 +82,21 @@ GoRouter buildRouter() {
       GoRoute(path: '/earnings/history', builder: (_, _) => const EarningsHistoryScreen()),
       GoRoute(path: '/directs', builder: (_, _) => const DirectsScreen()),
       GoRoute(path: '/points', builder: (_, _) => const PointsScreen()),
+      GoRoute(path: '/quotes', builder: (_, _) => const QuotesScreen()),
+      GoRoute(
+        path: '/quotes/new',
+        builder: (_, s) {
+          final x = Map<String, dynamic>.from(s.extra as Map? ?? const {});
+          return QuoteFormScreen(
+            items: List<Map<String, dynamic>>.from(x['items'] ?? const []),
+            package: x['package'],
+            plan: x['plan'] ?? 'B2C',
+            quote: x['quote'] == null ? null : Map<String, dynamic>.from(x['quote']),
+          );
+        },
+      ),
+      GoRoute(path: '/quotes/:id', builder: (_, s) => QuoteDetailScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: '/quotes/:id/edit', builder: (_, s) => SalesScreen(editQuote: Map<String, dynamic>.from(s.extra as Map))),
     ],
   );
 }

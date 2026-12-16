@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth';
 import { inr, num } from '../lib/format';
 import { Card, Loadable, Page, useAction, useLoad } from '../components/ui';
 
-type Kind = 'percent' | 'money' | 'bv' | 'number' | 'bool' | 'select' | 'tiers' | 'slabs' | 'fields' | 'rank';
+type Kind = 'percent' | 'money' | 'bv' | 'number' | 'bool' | 'select' | 'tiers' | 'slabs' | 'fields' | 'rank' | 'text' | 'lines' | 'settlement';
 type Def = { key: string; label: string; help?: string; kind: Kind; options?: [string, string][]; fields?: [string, string][] };
 
 const sections: { title: string; note?: string; items: Def[] }[] = [
@@ -67,6 +67,18 @@ const sections: { title: string; note?: string; items: Def[] }[] = [
     ],
   },
   {
+    title: 'Quotes, invoices & DVE Automation',
+    note: 'Tax invoices are issued in DVE Automation\'s name. Every quote and invoice is emailed to the DVE email below.',
+    items: [
+      { key: 'dve_company', label: 'DVE Automation (seller on invoices)', kind: 'fields', fields: [['name', 'Legal name'], ['gstin', 'GSTIN'], ['address', 'Address'], ['state', 'State'], ['state_code', 'State code'], ['email', 'Email for quotes & invoices'], ['phone', 'Phone'], ['bank_name', 'Bank account name'], ['bank_account_no', 'Account number'], ['bank_ifsc', 'IFSC'], ['bank_branch', 'Branch']] },
+      { key: 'dve_settlement', label: 'What Real Automation owes DVE per dispatched order', kind: 'settlement', help: 'Cost price uses the DVE price on each product (GST added); products without one fall back to the % of DP.' },
+      { key: 'invoice_prefix', label: 'Invoice number prefix', kind: 'text', help: 'e.g. DVE → DVE/26-27/00001' },
+      { key: 'quote_validity_days', label: 'Quote valid for (days)', kind: 'number' },
+      { key: 'email_copy_to_client', label: 'Email a copy to the client', kind: 'bool', help: 'When the client email is given on the quote.' },
+      { key: 'quote_terms', label: 'Terms on every quote', kind: 'lines', help: 'One term per line.' },
+    ],
+  },
+  {
     title: 'Company & support',
     items: [
       { key: 'support_contact', label: 'Support contact in the app', kind: 'fields', fields: [['phone', 'Phone'], ['whatsapp', 'WhatsApp'], ['email', 'Email']] },
@@ -123,6 +135,25 @@ export default function Settings() {
       case 'slabs':
         return <RowsEditor disabled={dis} rows={v ?? []} onChange={(x) => set(d.key, x)} cols={[['bv', 'Cumulative BV (min)'], ['percent', 'Bonus %']]}
           preview={(r) => `${num(r.bv)} BV → +${r.percent}%`} />;
+      case 'text':
+        return <input disabled={dis} value={v ?? ''} onChange={(e) => set(d.key, e.target.value)} />;
+      case 'lines':
+        return <textarea disabled={dis} rows={6} value={Array.isArray(v) ? v.join('\n') : ''} onChange={(e) => set(d.key, e.target.value.split('\n').map((x) => x.trim()).filter(Boolean))} />;
+      case 'settlement':
+        return (
+          <div className="mini-grid">
+            <label className="field"><span>Mode</span>
+              <select disabled={dis} value={v?.mode ?? 'cost_price'} onChange={(e) => set(d.key, { ...(v ?? {}), mode: e.target.value })}>
+                <option value="cost_price">DVE price per product (+ GST)</option>
+                <option value="dp_percent">Percent of DP</option>
+                <option value="full_dp">Full DP</option>
+              </select>
+            </label>
+            <label className="field"><span>Percent of DP</span>
+              <input type="number" step="any" disabled={dis} value={v?.percent ?? 65} onChange={(e) => set(d.key, { ...(v ?? {}), percent: Number(e.target.value) })} />
+            </label>
+          </div>
+        );
       case 'fields':
         return (
           <div className="mini-grid">

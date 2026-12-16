@@ -2,7 +2,8 @@ import { createContext, ReactNode, useContext, useEffect, useState } from 'react
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 
-export type AdminProfile = { user_id: string; full_name: string; email: string; role: 'super_admin' | 'admin' | 'finance' | 'support' };
+export type AdminProfile = { user_id: string; full_name: string; email: string; role: 'super_admin' | 'admin' | 'finance' | 'support' | 'dve_admin' | 'dve_staff' };
+export const isDveRole = (r?: string | null) => r === 'dve_admin' || r === 'dve_staff';
 
 type AuthState = { session: Session | null; admin: AdminProfile | null; ready: boolean; signOut: () => Promise<void> };
 const Ctx = createContext<AuthState>({ session: null, admin: null, ready: false, signOut: async () => {} });

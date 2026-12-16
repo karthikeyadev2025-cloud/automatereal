@@ -35,6 +35,7 @@ export default function Products() {
             { key: 'dp_discount_percent', label: 'DP discount % (optional)', type: 'number', hint: 'This product only. Empty = plan self discount %', hideInTable: true },
             { key: 'dp', label: 'Fixed DP (optional)', type: 'number', hint: 'Overrides every %', render: (r) => <>{inr(e(r).dp)}<div className="muted small">{e(r).dp_discount_effective}% off</div>{how(r.dp, r.dp_discount_percent, 'off MRP')}</> },
             { key: 'gst_rate', label: 'GST %', type: 'number' },
+            { key: 'dve_cost_price', label: 'DVE price (before GST)', type: 'number', hint: 'What Real Automation pays DVE per unit', render: (r) => r.dve_cost_price == null ? <span className="muted">% of DP</span> : inr(r.dve_cost_price) },
             { key: 'b2b_bv_percent', label: 'B2B BV % of DP after GST (optional)', type: 'number', hint: 'This product only. Empty = plan %', hideInTable: true },
             { key: 'bv_b2b', label: 'Fixed B2B BV (optional)', type: 'number', hint: 'Overrides every %', render: (r) => <>{num(e(r).bv_b2b)}{how(r.bv_b2b, r.b2b_bv_percent, 'of DP')}</> },
             { key: 'b2c_bv_percent', label: 'B2C BV % of MRP after GST (optional)', type: 'number', hint: 'This product only. Empty = plan %', hideInTable: true },
