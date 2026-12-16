@@ -67,12 +67,13 @@
     const check = () => {
       clearTimeout(t);
       t = setTimeout(async () => {
-        const v = sponsor.value.trim();
+        const v = sponsor.value.replace(/\s/g, '').toUpperCase();
+        if (/^\d+$/.test(v)) { hint.textContent = 'Enter the sponsor ID (starts with RA), not a mobile number'; hint.className = 'hint err'; sponsorOk = false; return; }
         if (v.length < 6) { hint.textContent = ''; sponsorOk = false; return; }
         try {
           const r = await rpc('check_sponsor', { p_code: v });
           sponsorOk = !!r.ok;
-          hint.textContent = r.ok ? `Sponsor: ${r.name} (${r.code})` : 'No active consultant with this ID or mobile number';
+          hint.textContent = r.ok ? `Sponsor: ${r.name} (${r.code})` : 'No active consultant with this sponsor ID';
           hint.className = 'hint ' + (r.ok ? 'ok' : 'err');
         } catch (_) { /* ignore */ }
       }, 400);
@@ -84,9 +85,8 @@
       e.preventDefault();
       const out = document.getElementById('regMsg');
       const f = Object.fromEntries(new FormData(reg).entries());
-      if (!sponsorOk) return msg(out, 'Enter a valid sponsor ID or sponsor mobile number');
+      if (!sponsorOk) return msg(out, 'Enter a valid sponsor ID');
       if (!/^[6-9]\d{9}$/.test(digits(f.phone))) return msg(out, 'Enter a valid 10 digit mobile number');
-      if (digits(f.sponsor_code) === digits(f.phone)) return msg(out, 'You cannot use your own mobile number as sponsor');
       if (String(f.password).length < 8) return msg(out, 'Password must have at least 8 characters');
       if (f.password !== f.password2) return msg(out, 'Passwords do not match');
       if (!reg.elements.agree.checked) return msg(out, 'Please accept the terms to continue');
@@ -95,7 +95,7 @@
       try {
         const r = await fetch(`${cfg.SUPABASE_URL}/functions/v1/register`, {
           method: 'POST', headers: headers(),
-          body: JSON.stringify({ sponsor_code: f.sponsor_code, leg: f.leg || null, full_name: f.full_name, phone: digits(f.phone),
+          body: JSON.stringify({ sponsor_code: String(f.sponsor_code).replace(/\s/g, '').toUpperCase(), leg: f.leg || null, full_name: f.full_name, phone: digits(f.phone),
                                  email: f.email, city: f.city, state: f.state, password: f.password }),
         });
         const d = await r.json().catch(() => ({}));

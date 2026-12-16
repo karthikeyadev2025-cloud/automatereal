@@ -33,7 +33,7 @@
       <h1>Create your profile</h1>
       <p>Your mobile number is your login ID. Use the same mobile number and password on the website and in the app.</p>
       <ul class="acct-steps">
-        <li><b>1</b>Enter your sponsor's consultant ID or mobile number.</li>
+        <li><b>1</b>Enter your sponsor's consultant ID (it starts with RA). Ask the person who invited you or use their invite link.</li>
         <li><b>2</b>Add your details and choose a password.</li>
         <li><b>3</b>Install the app, complete KYC and make your first B2B purchase.</li>
       </ul>
@@ -41,7 +41,7 @@
     </section>
     <section class="acct-card">
       <form id="regForm" novalidate>
-        <label>Sponsor ID or sponsor mobile<input name="sponsor_code" required autocomplete="off"><span class="hint" id="sponsorHint"></span></label>
+        <label>Sponsor ID<input name="sponsor_code" required autocomplete="off" autocapitalize="characters" placeholder="e.g. RA3KGTWQV" pattern="[A-Za-z]{2}[A-Za-z0-9]{4,}"><span class="hint" id="sponsorHint"></span></label>
         <fieldset class="legs"><legend>Placement</legend>
           <label><input type="radio" name="leg" value="" checked> Sponsor decides</label>
           <label><input type="radio" name="leg" value="A"> Team A</label>

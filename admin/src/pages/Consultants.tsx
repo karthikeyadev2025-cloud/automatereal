@@ -130,7 +130,7 @@ function AddConsultant({ open, onClose, onDone }: { open: boolean; onClose: () =
         <Field label="Temporary password" hint="8+ characters. Share it with the consultant."><input value={f.password} onChange={(e) => set('password', e.target.value)} required minLength={8} /></Field>
         {f.kind === 'consultant' && (
           <>
-            <Field label="Sponsor ID or sponsor mobile" hint={sponsor}><input value={f.sponsor_code} onChange={(e) => checkSponsor(e.target.value)} required /></Field>
+            <Field label="Sponsor ID" hint={sponsor}><input value={f.sponsor_code} onChange={(e) => checkSponsor(e.target.value)} required /></Field>
             <Field label="Placement">
               <select value={f.leg} onChange={(e) => set('leg', e.target.value)}>
                 <option value="">Sponsor's preference / weaker team</option>

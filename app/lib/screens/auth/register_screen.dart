@@ -42,13 +42,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void _check(String v) {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 450), () async {
-      if (v.trim().length < 6) return setState(() { _sponsorName = null; _sponsorOk = false; });
+      final id = v.replaceAll(RegExp(r'\s'), '').toUpperCase();
+      if (RegExp(r'^\d+$').hasMatch(id)) return setState(() { _sponsorName = 'Enter the sponsor ID (starts with RA), not a mobile number'; _sponsorOk = false; });
+      if (id.length < 6) return setState(() { _sponsorName = null; _sponsorOk = false; });
       try {
-        final r = await Api.checkSponsor(v);
+        final r = await Api.checkSponsor(id);
         if (!mounted) return;
         setState(() {
           _sponsorOk = r['ok'] == true;
-          _sponsorName = _sponsorOk ? 'Sponsor: ${r['name']} (${r['code']})' : 'No active consultant with this ID or mobile. Sponsor must have approved KYC.';
+          _sponsorName = _sponsorOk ? 'Sponsor: ${r['name']} (${r['code']})' : 'No active consultant with this ID. Sponsor must have approved KYC.';
         });
       } catch (_) {}
     });
@@ -56,9 +58,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
-    if (!_sponsorOk) return toast(context, 'Enter a valid sponsor ID or mobile number', error: true);
-    String d(String v) { final x = v.replaceAll(RegExp(r'\D'), ''); return x.length > 10 ? x.substring(x.length - 10) : x; }
-    if (d(_sponsor.text) == d(_phone.text)) return toast(context, 'You cannot use your own mobile number as sponsor', error: true);
+    if (!_sponsorOk) return toast(context, 'Enter a valid sponsor ID', error: true);
     if (!_agree) return toast(context, 'Please accept the terms to continue', error: true);
     setState(() => _busy = true);
     try {
@@ -67,7 +67,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         phone: _phone.text,
         email: _email.text,
         password: _password.text,
-        sponsorCode: _sponsor.text,
+        sponsorCode: _sponsor.text.replaceAll(RegExp(r'\s'), '').toUpperCase(),
         leg: _leg,
         city: _city.text,
         state: _state.text,
@@ -97,7 +97,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               textCapitalization: TextCapitalization.characters,
               onChanged: _check,
               decoration: InputDecoration(
-                labelText: 'Sponsor ID or sponsor mobile number',
+                labelText: 'Sponsor ID',
+                hintText: 'e.g. RA3KGTWQV',
                 prefixIcon: const Icon(Icons.badge_outlined),
                 helperText: _sponsorName,
                 helperStyle: TextStyle(color: _sponsorOk ? RA.green : RA.red, fontWeight: FontWeight.w600),

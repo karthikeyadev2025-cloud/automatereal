@@ -1,5 +1,5 @@
 -- Prices only for signed-in consultants, and rules that stop people from sponsoring themselves
--- through extra accounts. Safe to run more than once.
+-- through extra accounts. Sponsor is taken by consultant ID only (never by mobile number). Safe to run more than once.
 
 -- ================================================================ prices are private
 -- Visitors see products, never prices. Signed-in consultants and staff still read the full catalogue.
@@ -28,7 +28,7 @@ on conflict (key) do nothing;
 create or replace function sponsor_lookup(p_code text) returns consultants
 language sql stable security definer set search_path = public as $$
   select c.* from consultants c
-   where (c.code = upper(trim(p_code)) or c.phone = right(regexp_replace(coalesce(p_code, ''), '[^0-9]', '', 'g'), 10))
+   where c.code = upper(regexp_replace(coalesce(p_code, ''), '\s', '', 'g'))
      and (c.status = 'active'
           or (c.status = 'pending' and not coalesce((setting('sponsor_must_be_active') #>> '{}')::boolean, true)))
    limit 1;
@@ -70,9 +70,6 @@ begin
   if coalesce(new.raw_app_meta_data->>'company_root', '') = 'true' then
     v_sponsor := null;
   else
-    if right(regexp_replace(coalesce(m->>'sponsor_code', ''), '[^0-9]', '', 'g'), 10) = v_phone then
-      raise exception 'You cannot be your own sponsor';
-    end if;
     select id into v_sponsor from sponsor_lookup(m->>'sponsor_code');
     if v_sponsor is null then
       raise exception 'Invalid sponsor ID';
