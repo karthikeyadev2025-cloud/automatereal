@@ -27,6 +27,7 @@ import Dispatch from './pages/Dispatch';
 import DveAccount from './pages/DveAccount';
 import Emails from './pages/Emails';
 import Binary from './pages/Binary';
+import AppRelease from './pages/AppRelease';
 
 const nav = [
   { group: 'Overview', items: [['/', 'Dashboard', '◧']] },
@@ -34,7 +35,7 @@ const nav = [
   { group: 'Business', items: [['/orders', 'Orders', '🧾'], ['/quotes', 'Quotes & Leads', '📝'], ['/points', 'RB Points', '🪙'], ['/products', 'Products', '📦'], ['/packages', 'Fast quote packages', '🏠'], ['/leads', 'Website enquiries', '📨']] },
   { group: 'DVE Automation', items: [['/dispatch', 'Dispatch & LR', '🚚'], ['/dve-account', 'DVE account', '📒'], ['/emails', 'Emails', '✉']] },
   { group: 'Compensation', items: [['/settings', 'Compensation Plan', '⚙'], ['/binary', 'Binary & BV', '⚖'], ['/ranks', 'Ranks', '🎖'], ['/closings', 'Weekly Matching', '📅'], ['/monthly', 'Monthly Closing', '🗓'], ['/payouts', 'Payouts', '💸'], ['/emi', 'EMI Claims', '🚗'], ['/rewards', 'Rewards', '🏆']] },
-  { group: 'System', items: [['/notifications', 'Notifications', '🔔'], ['/staff', 'Staff', '🛡'], ['/audit', 'Audit Log', '📜']] },
+  { group: 'System', items: [['/notifications', 'Notifications', '🔔'], ['/app-release', 'App update', '📲'], ['/staff', 'Staff', '🛡'], ['/audit', 'Audit Log', '📜']] },
 ] as const;
 
 const dveNav = (head: boolean) => [
@@ -116,6 +117,7 @@ export default function App() {
           <Route path="/audit" element={<AuditLog />} />
           <Route path="/quotes" element={<Quotes />} />
           <Route path="/binary" element={<Binary />} />
+          <Route path="/app-release" element={<AppRelease />} />
           <Route path="/packages" element={<Packages />} />
           <Route path="/dispatch" element={<Dispatch />} />
           <Route path="/dve-account" element={<DveAccount />} />

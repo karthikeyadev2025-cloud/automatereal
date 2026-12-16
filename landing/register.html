@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Become a Consultant | Real Automation</title>
+  <meta name="description" content="Create your Real Automation consultant profile with your mobile number and your sponsor ID.">
+  <link rel="canonical" href="https://realautomation.in/register.html">
+  <meta name="theme-color" content="#0E2A47">
+  <meta property="og:title" content="Become a Consultant | Real Automation">
+  <meta property="og:description" content="Create your Real Automation consultant profile with your mobile number and your sponsor ID.">
+  <meta property="og:image" content="https://realautomation.in/assets/img/og-share.jpg">
+  <link rel="icon" href="assets/icons/icon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/account.css">
+</head>
+<body class="acct">
+<header class="acct-top">
+  <div class="wrap acct-top-in">
+    <a href="./" class="brand" aria-label="Real Automation home"><img src="assets/icons/logo-horizontal-on-dark.svg" alt="Real Automation" height="44"></a>
+    <nav><a href="./">Home</a><a href="./#products">Products</a><a href="login.html" class="btn btn-sm">Login</a></nav>
+  </div>
+</header>
+<main class="acct-main">
+  <div class="wrap acct-grid">
+    <section class="acct-copy">
+      <p class="eyebrow light">Real Automation Consultant</p>
+      <h1>Create your profile</h1>
+      <p>Your mobile number is your login ID. Use the same mobile number and password on the website and in the app.</p>
+      <ul class="acct-steps">
+        <li><b>1</b>Enter your sponsor's consultant ID or mobile number.</li>
+        <li><b>2</b>Add your details and choose a password.</li>
+        <li><b>3</b>Install the app, complete KYC and make your first B2B purchase.</li>
+      </ul>
+      <p class="small-light">Earnings come only from genuine product sales. There is no income for joining or recruiting alone.</p>
+    </section>
+    <section class="acct-card">
+      <form id="regForm" novalidate>
+        <label>Sponsor ID or sponsor mobile<input name="sponsor_code" required autocomplete="off"><span class="hint" id="sponsorHint"></span></label>
+        <fieldset class="legs"><legend>Placement</legend>
+          <label><input type="radio" name="leg" value="" checked> Sponsor decides</label>
+          <label><input type="radio" name="leg" value="A"> Team A</label>
+          <label><input type="radio" name="leg" value="B"> Team B</label>
+        </fieldset>
+        <label>Full name (as on PAN)<input name="full_name" required autocomplete="name"></label>
+        <label>Mobile number (your login ID)<input name="phone" required inputmode="tel" maxlength="10" autocomplete="tel-national" placeholder="10 digit mobile"></label>
+        <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
+        <div class="two"><label>City<input name="city" autocomplete="address-level2"></label><label>State<input name="state" value="Telangana" autocomplete="address-level1"></label></div>
+        <div class="two"><label>Password<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><label>Confirm password<input name="password2" type="password" required minlength="8" autocomplete="new-password"></label></div>
+        <label class="check"><input type="checkbox" name="agree"> I agree to the consultant terms and the <a href="privacy.html" target="_blank">privacy policy</a></label>
+        <button class="btn" type="submit">Create profile</button>
+        <p class="form-msg" id="regMsg" role="status"></p>
+        <p class="alt">Already registered? <a href="login.html">Sign in</a></p>
+      </form>
+    </section>
+  </div>
+</main>
+<footer class="acct-foot"><div class="wrap">© <span id="yr"></span> Real Automation Private Limited · A unit of RB A to Z Services · <a href="privacy.html">Privacy</a></div></footer>
+<script src="config.js"></script>
+<script src="assets/js/account.js"></script>
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>

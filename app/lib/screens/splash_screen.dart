@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../theme.dart';
+import '../update.dart';
 
 /// Animated brand intro: the house mark draws itself, the signal pulses, then the app opens.
 class SplashScreen extends StatefulWidget {
@@ -27,6 +28,8 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   Future<void> _next() async {
     final prefs = await SharedPreferences.getInstance();
     await Future.delayed(const Duration(milliseconds: 2100));
+    if (!mounted) return;
+    await AppUpdate.check(context);
     if (!mounted) return;
     final signedIn = Supabase.instance.client.auth.currentSession != null;
     if (signedIn) {

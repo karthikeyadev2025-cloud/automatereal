@@ -15,10 +15,19 @@
   $$('.menu a').forEach((a) => a.addEventListener('click', () => menu.classList.remove('open')));
 
   // store links
-  $$('.store').forEach((a) => {
-    const url = a.dataset.store === 'ios' ? cfg.APP_STORE_URL : cfg.PLAY_STORE_URL;
+  const setStores = (r) => $$('.store').forEach((a) => {
+    const url = a.dataset.store === 'ios' ? (r.ios_url || cfg.APP_STORE_URL) : (r.apk_url || r.play_url || cfg.PLAY_STORE_URL);
     if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; }
   });
+  setStores({});
+  if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
+    // download links are managed by the super admin (App update)
+    fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/app_info`, {
+      method: 'POST',
+      headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: `Bearer ${cfg.SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+      body: '{}',
+    }).then((r) => (r.ok ? r.json() : null)).then((r) => r && setStores(r)).catch(() => {});
+  }
 
   // products: live from the catalogue, static list as fallback
   const fallback = [
@@ -154,7 +163,7 @@
         });
         if (!r.ok) throw new Error('save failed');
       } else {
-        const text = encodeURIComponent(`Quote request\nName: ${fd.full_name}\nMobile: ${fd.phone}\nEmail: ${fd.email}\nCity: ${fd.address}\n${fd.message}`);
+        const text = encodeURIComponent(`Website enquiry\nName: ${fd.full_name}\nMobile: ${fd.phone}\nEmail: ${fd.email}\nCity: ${fd.address}\n${fd.message}`);
         window.open(`https://wa.me/917993775414?text=${text}`, '_blank');
       }
       form.reset();
@@ -289,41 +298,3 @@
   im.classList.remove('fade');
 })();
 
-// ---------- whole-home packages ----------
-(function () {
-  const grid = document.getElementById('pkGrid');
-  if (!grid) return;
-  const cfg = window.RA_CONFIG || {};
-  const fallback = [{"key": "2bhk", "name": "2BHK", "subtitle": "Apartment · 5 rooms", "mrp_total": 148628.0, "rooms": [{"room": "Living & Dining Room", "items": [{"name": "Touch 8 Switch + 2 Fan + 2 Socket · 12 Module", "qty": 1}, {"name": "Touch 4 Switch + 1 Fan + 1 Socket · 6 Module", "qty": 1}, {"name": "Alexa Voice Speaker", "qty": 1}]}, {"room": "Pooja Room", "items": [{"name": "Touch 4 Switch + 1 Fan Regulator · 4 Module", "qty": 1}]}, {"room": "Kitchen", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}]}, {"room": "Master Bedroom", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}, {"name": "Alexa Voice Speaker", "qty": 1}]}, {"room": "Children Room", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}]}]}, {"key": "3bhk", "name": "3BHK", "subtitle": "Apartment · 7 rooms", "mrp_total": 195704.0, "rooms": [{"room": "Living & Dining Room", "items": [{"name": "Touch 8 Switch + 2 Fan + 2 Socket · 12 Module", "qty": 1}, {"name": "Touch 4 Switch + 1 Fan + 1 Socket · 6 Module", "qty": 1}, {"name": "Alexa Voice Speaker", "qty": 1}]}, {"room": "Pooja Room", "items": [{"name": "Touch 4 Switch + 1 Fan Regulator · 4 Module", "qty": 1}]}, {"room": "Kitchen", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}]}, {"room": "Drawing Room", "items": [{"name": "Touch 4 Switch + 1 Fan + 1 Socket · 6 Module", "qty": 1}]}, {"room": "Master Bedroom", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}, {"name": "Alexa Voice Speaker", "qty": 1}]}, {"room": "Guest Bedroom", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}]}, {"room": "Children Room", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}, {"name": "Alexa Voice Speaker", "qty": 1}]}]}, {"key": "4bhk", "name": "4BHK Villa", "subtitle": "Villa · 10 rooms", "mrp_total": 322974.0, "rooms": [{"room": "Living Room", "items": [{"name": "Touch 8 Switch + 2 Fan + 2 Socket · 12 Module", "qty": 1}, {"name": "Alexa Voice Speaker", "qty": 1}]}, {"room": "Dining Room", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}]}, {"room": "Pooja Room", "items": [{"name": "Touch 4 Switch + 1 Fan Regulator · 4 Module", "qty": 1}]}, {"room": "Kitchen", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}]}, {"room": "Drawing Room", "items": [{"name": "Touch 4 Switch + 1 Fan + 1 Socket · 6 Module", "qty": 1}, {"name": "Alexa Voice Speaker", "qty": 1}]}, {"room": "1st Floor Living", "items": [{"name": "Touch 8 Switch + 2 Fan + 2 Socket · 12 Module", "qty": 1}]}, {"room": "Master Bedroom", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}, {"name": "Touch 4 Switch + 1 Fan Regulator · 4 Module", "qty": 1}, {"name": "Alexa Voice Speaker", "qty": 1}]}, {"room": "Children Room", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}, {"name": "Touch 4 Switch + 1 Fan Regulator · 4 Module", "qty": 1}, {"name": "Alexa Voice Speaker", "qty": 1}]}, {"room": "Guest Bedroom", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}, {"name": "Touch 4 Switch + 1 Fan Regulator · 4 Module", "qty": 1}]}, {"room": "Home Theater", "items": [{"name": "Touch 8 Switch + 2 Fan + 2 Socket · 12 Module", "qty": 1}, {"name": "Alexa Voice Speaker", "qty": 1}]}]}, {"key": "5bhk", "name": "5BHK Villa", "subtitle": "Villa · 12 rooms", "mrp_total": 399128.0, "rooms": [{"room": "Living Room", "items": [{"name": "Touch 8 Switch + 2 Fan + 2 Socket · 12 Module", "qty": 1}, {"name": "Alexa Voice Speaker", "qty": 1}]}, {"room": "Dining Room", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}]}, {"room": "Pooja Room", "items": [{"name": "Touch 4 Switch + 1 Fan Regulator · 4 Module", "qty": 1}]}, {"room": "Kitchen", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}]}, {"room": "Drawing Room", "items": [{"name": "Touch 4 Switch + 1 Fan + 1 Socket · 6 Module", "qty": 1}, {"name": "Alexa Voice Speaker", "qty": 1}]}, {"room": "1st Floor Living", "items": [{"name": "Touch 8 Switch + 2 Fan + 2 Socket · 12 Module", "qty": 1}]}, {"room": "Master Bedroom", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}, {"name": "Touch 4 Switch + 1 Fan Regulator · 4 Module", "qty": 1}, {"name": "Alexa Voice Speaker", "qty": 1}]}, {"room": "Children Room", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}, {"name": "Touch 4 Switch + 1 Fan Regulator · 4 Module", "qty": 1}, {"name": "Alexa Voice Speaker", "qty": 1}]}, {"room": "Guest Bedroom", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}, {"name": "Touch 4 Switch + 1 Fan Regulator · 4 Module", "qty": 1}]}, {"room": "Bedroom 4", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}, {"name": "Touch 4 Switch + 1 Fan Regulator · 4 Module", "qty": 1}]}, {"room": "Bedroom 5", "items": [{"name": "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", "qty": 1}, {"name": "Touch 4 Switch + 1 Fan Regulator · 4 Module", "qty": 1}]}, {"room": "Home Theater", "items": [{"name": "Touch 8 Switch + 2 Fan + 2 Socket · 12 Module", "qty": 1}, {"name": "Alexa Voice Speaker", "qty": 1}]}]}];
-  const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const short = (n) => esc(String(n).replace(/ · \d+ Module$/, '').replace('Touch ', ''));
-  function render(list) {
-    grid.innerHTML = list.map((p, i) => `
-      <article class="pk${i === 0 ? ' pk-hot' : ''}">
-        <div class="pk-top">
-          <h3>${esc(p.name)}</h3>
-          <span>${esc(p.subtitle || '')}</span>
-          <b>${inr(p.mrp_total)}</b>
-          <small>${p.rooms.reduce((a, r) => a + r.items.reduce((b, it) => b + it.qty, 0), 0)} products · GST included</small>
-        </div>
-        <details>
-          <summary>See rooms</summary>
-          <ul>${p.rooms.map((r) => `<li><b>${esc(r.room)}</b>${r.items.map((it) => `${it.qty} × ${short(it.name)}`).join(', ')}</li>`).join('')}</ul>
-        </details>
-        <a href="#contact" class="btn btn-sm" data-pk="${esc(p.name)}">Get this quote</a>
-      </article>`).join('');
-    grid.querySelectorAll('[data-pk]').forEach((a) => a.addEventListener('click', () => {
-      const m = document.querySelector('#leadForm textarea[name="message"]');
-      if (m) m.value = `${a.dataset.pk} package quote, please.`;
-    }));
-  }
-  render(fallback);
-  if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
-    fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/list_packages`, {
-      method: 'POST',
-      headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: `Bearer ${cfg.SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
-      body: '{}',
-    }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (Array.isArray(d) && d.length) render(d); }).catch(() => {});
-  }
-})();
