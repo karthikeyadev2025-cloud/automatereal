@@ -39,7 +39,6 @@ export default function Login() {
         {resetSent && <div className="alert ok">Password reset link sent.</div>}
         <button className="btn block" disabled={busy}>{busy ? 'Signing in...' : 'Sign in'}</button>
         <button type="button" className="link" onClick={reset}>Forgot password?</button>
-        <p className="login-credit">Designed &amp; developed by Karthikeya Dev · Nikki Technologies</p>
       </form>
     </div>
   );

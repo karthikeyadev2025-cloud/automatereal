@@ -381,3 +381,4 @@ p { margin: 0 0 1em; }
 .credit a { display: inline; color: #C9D6E3; padding: 0; margin: 0; }
 .credit b { color: var(--teal-bright); font-weight: 600; }
 @media (max-width: 480px) { .product .price-lock { font-size: .74rem; padding: .35em .75em; white-space: nowrap; } }
+.wa-note { display: inline-block; font: 600 .78rem Poppins, sans-serif; color: var(--teal-bright); letter-spacing: .3px; margin: 0 0 6px; }
