@@ -129,17 +129,8 @@ create trigger on_auth_user_root_flag after update of raw_app_meta_data on auth.
         and (old.raw_app_meta_data->>'company_root') is distinct from 'true')
   execute function public.handle_new_auth_user();
 
--- logins already flagged as company root that have no consultant yet
-do $$
-declare u record;
-begin
-  for u in select a.id from auth.users a
-            where a.raw_app_meta_data->>'company_root' = 'true'
-              and not exists (select 1 from public.consultants c where c.user_id = a.id)
-              and not exists (select 1 from public.consultants c where c.depth = 0 and c.sponsor_id is null and c.parent_id is null)
-  loop
-    update auth.users set raw_app_meta_data = raw_app_meta_data - 'company_root' where id = u.id;
-    update auth.users set raw_app_meta_data = raw_app_meta_data || '{"company_root": "true"}' where id = u.id;
-    update public.consultants set status = 'active', activated_at = now() where user_id = u.id and status = 'pending';
-  end loop;
-end $$;
+-- a company-root login made before this fix has no consultant behind it: remove it so the
+-- company root can be created again from the admin panel with the same mobile number
+delete from auth.users a
+ where a.raw_app_meta_data->>'company_root' = 'true'
+   and not exists (select 1 from public.consultants c where c.user_id = a.id);
