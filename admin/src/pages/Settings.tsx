@@ -9,7 +9,7 @@ import { Card, Loadable, Page, useAction, useLoad } from '../components/ui';
 type Kind = 'percent' | 'money' | 'bv' | 'number' | 'bool' | 'select' | 'tiers' | 'slabs' | 'fields' | 'rank' | 'text' | 'lines' | 'settlement';
 type Def = { key: string; label: string; help?: string; kind: Kind; options?: [string, string][]; fields?: [string, string][] };
 
-const sections: { title: string; note?: string; items: Def[] }[] = [
+const sections: { title: string; note?: string; superOnly?: boolean; items: Def[] }[] = [
   {
     title: 'General rules',
     items: [
@@ -71,6 +71,19 @@ const sections: { title: string; note?: string; items: Def[] }[] = [
       { key: 'tds_percent', label: 'TDS on payouts', kind: 'percent' },
       { key: 'admin_charge_percent', label: 'Admin charge on payouts', kind: 'percent' },
       { key: 'min_payout', label: 'Minimum payout', kind: 'money' },
+    ],
+  },
+  {
+    title: 'Technology fee',
+    note: 'The software partner\'s agreed fee. Worked out on every confirmed order and added to the statement under System → Technology fee. Only super admins see it.',
+    superOnly: true,
+    items: [
+      { key: 'tech_fee_enabled', label: 'Charge the technology fee', kind: 'bool', help: 'Turn on once the agreement with the technology partner is signed.' },
+      { key: 'tech_fee_partner', label: 'Technology partner', kind: 'text' },
+      { key: 'tech_fee_basis', label: 'Fee worked out on', kind: 'select', options: [['margin', 'Company margin (order total − DVE price)'], ['order', 'Full order total']] },
+      { key: 'tech_fee_percent', label: 'Fee %', kind: 'percent' },
+      { key: 'tech_fee_monthly', label: 'Fixed monthly fee (₹)', kind: 'number', help: 'Charged on the 1st for the month before. 0 = none.' },
+      { key: 'tech_fee_partner_consultant', label: 'Partner consultant ID for RB Points payments', kind: 'text', help: 'Only needed if the fee is paid as RB Points.' },
     ],
   },
   {
@@ -197,7 +210,7 @@ export default function Settings() {
       {!canEdit && <div className="alert">Only a super admin can change the plan.</div>}
       <div className="alert">Ranks are edited in <Link to="/ranks">Ranks</Link>. Kit, car down payment and EMI slabs are in <Link to="/rewards">Rewards</Link>.</div>
       <Loadable loading={loading} error={error}>
-        {sections.map((s) => (
+        {sections.filter((s) => !s.superOnly || canEdit).map((s) => (
           <Card key={s.title} title={s.title}>
             {s.note && <p className="muted" style={{ marginTop: -6 }}>{s.note}</p>}
             <div className="settings">

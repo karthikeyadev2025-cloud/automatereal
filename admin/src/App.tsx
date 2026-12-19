@@ -28,9 +28,10 @@ import DveAccount from './pages/DveAccount';
 import Emails from './pages/Emails';
 import Binary from './pages/Binary';
 import Duplicates from './pages/Duplicates';
-import { Award, Banknote, Bell, BookOpen, CalendarCheck, CalendarDays, Car, Coins, FileText, House, Inbox, LayoutDashboard, Mail, Network, Package, ReceiptText, Scale, ScanSearch, ScrollText, ShieldCheck, SlidersHorizontal, Smartphone, Trophy, Truck, Users, Menu, type LucideIcon } from 'lucide-react';
+import TechFee from './pages/TechFee';
+import { Award, Banknote, Bell, BookOpen, CalendarCheck, CalendarDays, Car, Coins, FileText, House, Inbox, LayoutDashboard, Mail, Network, Package, ReceiptText, Scale, ScanSearch, ScrollText, ShieldCheck, SlidersHorizontal, Smartphone, Trophy, Truck, Users, Cpu, Menu, type LucideIcon } from 'lucide-react';
 
-const icons: Record<string, LucideIcon> = { Award, Banknote, Bell, BookOpen, CalendarCheck, CalendarDays, Car, Coins, FileText, House, Inbox, LayoutDashboard, Mail, Network, Package, ReceiptText, Scale, ScanSearch, ScrollText, ShieldCheck, SlidersHorizontal, Smartphone, Trophy, Truck, Users };
+const icons: Record<string, LucideIcon> = { Cpu, Award, Banknote, Bell, BookOpen, CalendarCheck, CalendarDays, Car, Coins, FileText, House, Inbox, LayoutDashboard, Mail, Network, Package, ReceiptText, Scale, ScanSearch, ScrollText, ShieldCheck, SlidersHorizontal, Smartphone, Trophy, Truck, Users };
 function NavIcon({ name }: { name: string }) {
   const I = icons[name];
   return I ? <I size={18} strokeWidth={1.8} /> : null;
@@ -43,7 +44,7 @@ const nav = [
   { group: 'Business', items: [['/orders', 'Orders', 'ReceiptText'], ['/quotes', 'Quotes & Leads', 'FileText'], ['/points', 'RB Points', 'Coins'], ['/products', 'Products', 'Package'], ['/packages', 'Fast quote packages', 'House'], ['/leads', 'Website enquiries', 'Inbox']] },
   { group: 'DVE Automation', items: [['/dispatch', 'Dispatch & LR', 'Truck'], ['/dve-account', 'DVE account', 'BookOpen'], ['/emails', 'Emails', 'Mail']] },
   { group: 'Compensation', items: [['/settings', 'Compensation Plan', 'SlidersHorizontal'], ['/binary', 'Binary & BV', 'Scale'], ['/ranks', 'Ranks', 'Award'], ['/closings', 'Weekly Matching', 'CalendarCheck'], ['/monthly', 'Monthly Closing', 'CalendarDays'], ['/payouts', 'Payouts', 'Banknote'], ['/emi', 'EMI Claims', 'Car'], ['/rewards', 'Rewards', 'Trophy']] },
-  { group: 'System', items: [['/notifications', 'Notifications', 'Bell'], ['/app-release', 'App update', 'Smartphone'], ['/staff', 'Staff', 'ShieldCheck'], ['/audit', 'Audit Log', 'ScrollText']] },
+  { group: 'System', items: [['/notifications', 'Notifications', 'Bell'], ['/app-release', 'App update', 'Smartphone'], ['/tech-fee', 'Technology fee', 'Cpu'], ['/staff', 'Staff', 'ShieldCheck'], ['/audit', 'Audit Log', 'ScrollText']] },
 ] as const;
 
 const dveNav = (head: boolean) => [
@@ -75,7 +76,8 @@ export default function App() {
       <aside className="side">
         <div className="side-brand"><img src="/logo-horizontal-on-dark.svg" alt="Real Automation" /></div>
         <nav>
-          {(isDveRole(admin.role) ? dveNav(admin.role === 'dve_admin') : (nav as unknown as { group: string; items: string[][] }[])).map((g) => (
+          {(isDveRole(admin.role) ? dveNav(admin.role === 'dve_admin') : (nav as unknown as { group: string; items: string[][] }[])
+            .map((g) => ({ ...g, items: g.items.filter(([to]) => to !== '/tech-fee' || admin.role === 'super_admin') }))).map((g) => (
             <div key={g.group} className="nav-group">
               <p>{g.group}</p>
               {g.items.map(([to, text, icon]) => (
@@ -127,6 +129,7 @@ export default function App() {
           <Route path="/binary" element={<Binary />} />
           <Route path="/duplicates" element={<Duplicates />} />
           <Route path="/app-release" element={<AppRelease />} />
+          {admin.role === 'super_admin' && <Route path="/tech-fee" element={<TechFee />} />}
           <Route path="/packages" element={<Packages />} />
           <Route path="/dispatch" element={<Dispatch />} />
           <Route path="/dve-account" element={<DveAccount />} />
