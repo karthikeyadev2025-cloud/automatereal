@@ -1,3 +1,4 @@
+const inr = (n) => '₹' + Math.round(Number(n)).toLocaleString('en-IN');
 (function () {
   const cfg = window.RA_CONFIG || {};
   const $ = (s, el = document) => el.querySelector(s);
@@ -31,50 +32,50 @@
 
   // products: live from the catalogue, static list as fallback
   const fallback = [
-    { name: "Touch 2 Switch (1 × 2-Way) · 2 Module", description: "2-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/01-touch-2-switch-1-x-2-way.jpg' },
-    { name: "Touch 2 Switch (1 × 16A) · 2 Module", description: "2-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/02-touch-2-switch-1-x-16a.jpg' },
-    { name: "Touch 2 Switch (2 × 16A) · 2 Module", description: "2-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/03-touch-2-switch-2-x-16a.jpg' },
-    { name: "Touch Curtain Switch · 2 Module", description: "2-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/36-touch-curtain-switch.jpg' },
-    { name: "Touch 2 Switch + 1 Socket · 4 Module", description: "4-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/04-touch-2-switch-1-socket.jpg' },
-    { name: "Touch 2 Switch (1 × 16A) + 1 Socket · 4 Module", description: "4-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/05-touch-2-switch-1-x-16a-1-socket.jpg' },
-    { name: "Touch 2 Switch (1 × 16A) + 16A Socket · 4 Module", description: "4-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/06-touch-2-switch-1-x-16a-16a-socket.jpg' },
-    { name: "Touch 4 Switch · 4 Module", description: "4-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/07-touch-4-switch.jpg' },
-    { name: "Touch 4 Switch + 1 Fan Regulator · 4 Module", description: "4-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/08-touch-4-switch-1-fan-regulator.jpg' },
-    { name: "Touch 2 Switch + 2 Socket · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/09-touch-2-switch-2-socket.jpg' },
-    { name: "Touch 2 Switch (1 × 16A) + 2 Socket (1 × 16A) · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/10-touch-2-switch-1-x-16a-2-socket-1-x-16a.jpg' },
-    { name: "Touch 4 Switch + 1 Socket · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/11-touch-4-switch-1-socket.jpg' },
-    { name: "Touch 6 Switch · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/12-touch-6-switch.jpg' },
-    { name: "Touch 8 Switch · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/13-touch-8-switch.jpg' },
-    { name: "Touch 6 Switch + 1 Socket · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/14-touch-6-switch-1-socket.jpg' },
-    { name: "Touch 4 Switch + 1 Fan + 1 Socket · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/15-touch-4-switch-1-fan-1-socket.jpg' },
-    { name: "Touch 6 Switch + 1 Fan · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/16-touch-6-switch-1-fan.jpg' },
-    { name: "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/17-touch-6-switch-1-fan-1-socket.jpg' },
-    { name: "Touch 8 Switch + 1 Socket · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/18-touch-8-switch-1-socket.jpg' },
-    { name: "Touch 4 Switch + 2 Socket · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/19-touch-4-switch-2-socket.jpg' },
-    { name: "Touch 6 Switch + 2 Socket · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/20-touch-6-switch-2-socket.jpg' },
-    { name: "Touch 4 Switch + 1 Fan + 1 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/21-touch-4-switch-1-fan-1-socket.jpg' },
-    { name: "Touch 4 Switch + 1 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/22-touch-4-switch-1-fan-2-socket.jpg' },
-    { name: "Touch 6 Switch + 1 Fan + 1 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/23-touch-6-switch-1-fan-1-socket.jpg' },
-    { name: "Touch 6 Switch + 1 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/24-touch-6-switch-1-fan-2-socket.jpg' },
-    { name: "Touch 8 Switch + 1 Fan + 1 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/25-touch-8-switch-1-fan-1-socket.jpg' },
-    { name: "Touch 8 Switch + 1 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/26-touch-8-switch-1-fan-2-socket.jpg' },
-    { name: "Touch 10 Switch + 1 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/27-touch-10-switch-1-fan-2-socket.jpg' },
-    { name: "Touch 8 Switch + 2 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/28-touch-8-switch-2-fan-2-socket.jpg' },
-    { name: "Touch 12 Switch + 2 Fan · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/29-touch-12-switch-2-fan.jpg' },
-    { name: "Touch 6 Switch + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/30-touch-6-switch-2-socket.jpg' },
-    { name: "Touch 12 Switch · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/31-touch-12-switch.jpg' },
-    { name: "Touch 12 Switch + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/32-touch-12-switch-2-socket.jpg' },
-    { name: "Touch 8 Switch + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/33-touch-8-switch-2-socket.jpg' },
-    { name: "Touch 10 Switch + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/34-touch-10-switch-2-socket.jpg' },
-    { name: "Touch 16 Switch · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/35-touch-16-switch.jpg' },
-    { name: "6A Socket", description: "6A Socket in matching black glass 2 module plate.", image_url: '/img/products/37-6a-socket.jpg' },
-    { name: "16A Socket", description: "16A Socket in matching black glass 2 module plate.", image_url: '/img/products/38-16a-socket.jpg' },
-    { name: "IR Nano Remote (9 Switch + 2 Fan)", description: "Pocket IR remote for touch panels: 9 switches and 2 fan regulators..", image_url: '/img/products/39-ir-nano-remote-9-switch-2-fan.jpg' },
-    { name: "IR Remote (20 Switch + 2 Fan + 2 Dimmer)", description: "IR remote for 20 switches, 2 fan regulators and 2 dimmers, with master on/off, child lock and backlight off..", image_url: '/img/products/40-ir-remote-20-switch-2-fan-2-dimmer.jpg' },
-    { name: "ESP DC-DC Wi-Fi Module", description: "ESP Wi-Fi module with on-board DC-DC supply, for retrofitting and custom smart switch builds..", image_url: '/img/products/41-esp-dc-dc-wi-fi-module.jpg' },
-    { name: "IoT Development Board (4 Switch + 1 Fan, with API)", description: "IoT development board with 4 switch channels and 1 fan regulator, with API access, for developers and OEM projects.", image_url: '/img/products/42-iot-development-board-4-switch-1-fan-with-api.jpg' },
-    { name: "Alexa Voice Speaker", description: "Smart speaker for voice control of lights, fans and curtains in a room.", image_url: '/img/products/43-alexa-voice-speaker.jpg' },
-    { name: "Demo Kit Briefcase", description: "Portable demo case with four working touch panels (Royal Edge, Color, Edge and a white glass panel) and a lit room display. Plugs into any socket, for showing clients at their site.", image_url: '/img/products/44-demo-kit-briefcase.jpg' }
+    { name: "Touch 2 Switch (1 × 2-Way) · 2 Module", description: "2-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/01-touch-2-switch-1-x-2-way.jpg', mrp: 8798 },
+    { name: "Touch 2 Switch (1 × 16A) · 2 Module", description: "2-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/02-touch-2-switch-1-x-16a.jpg', mrp: 10998 },
+    { name: "Touch 2 Switch (2 × 16A) · 2 Module", description: "2-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/03-touch-2-switch-2-x-16a.jpg', mrp: 11998 },
+    { name: "Touch Curtain Switch · 2 Module", description: "2-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/36-touch-curtain-switch.jpg', mrp: 8998 },
+    { name: "Touch 2 Switch + 1 Socket · 4 Module", description: "4-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/04-touch-2-switch-1-socket.jpg', mrp: 11798 },
+    { name: "Touch 2 Switch (1 × 16A) + 1 Socket · 4 Module", description: "4-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/05-touch-2-switch-1-x-16a-1-socket.jpg', mrp: 11898 },
+    { name: "Touch 2 Switch (1 × 16A) + 16A Socket · 4 Module", description: "4-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/06-touch-2-switch-1-x-16a-16a-socket.jpg', mrp: 12100 },
+    { name: "Touch 4 Switch · 4 Module", description: "4-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/07-touch-4-switch.jpg', mrp: 14598 },
+    { name: "Touch 4 Switch + 1 Fan Regulator · 4 Module", description: "4-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/08-touch-4-switch-1-fan-regulator.jpg', mrp: 14299 },
+    { name: "Touch 2 Switch + 2 Socket · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/09-touch-2-switch-2-socket.jpg', mrp: 10349 },
+    { name: "Touch 2 Switch (1 × 16A) + 2 Socket (1 × 16A) · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/10-touch-2-switch-1-x-16a-2-socket-1-x-16a.jpg', mrp: 10549 },
+    { name: "Touch 4 Switch + 1 Socket · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/11-touch-4-switch-1-socket.jpg', mrp: 16799 },
+    { name: "Touch 6 Switch · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/12-touch-6-switch.jpg', mrp: 18099 },
+    { name: "Touch 8 Switch · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/13-touch-8-switch.jpg', mrp: 19099 },
+    { name: "Touch 6 Switch + 1 Socket · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/14-touch-6-switch-1-socket.jpg', mrp: 18350 },
+    { name: "Touch 4 Switch + 1 Fan + 1 Socket · 6 Module", description: "6-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/15-touch-4-switch-1-fan-1-socket.jpg', mrp: 18799 },
+    { name: "Touch 6 Switch + 1 Fan · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/16-touch-6-switch-1-fan.jpg', mrp: 22998 },
+    { name: "Touch 6 Switch + 1 Fan + 1 Socket · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/17-touch-6-switch-1-fan-1-socket.jpg', mrp: 23778 },
+    { name: "Touch 8 Switch + 1 Socket · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/18-touch-8-switch-1-socket.jpg', mrp: 23998 },
+    { name: "Touch 4 Switch + 2 Socket · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/19-touch-4-switch-2-socket.jpg', mrp: 16898 },
+    { name: "Touch 6 Switch + 2 Socket · 8 Module", description: "8-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/20-touch-6-switch-2-socket.jpg', mrp: 21998 },
+    { name: "Touch 4 Switch + 1 Fan + 1 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/21-touch-4-switch-1-fan-1-socket.jpg', mrp: 21098 },
+    { name: "Touch 4 Switch + 1 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/22-touch-4-switch-1-fan-2-socket.jpg', mrp: 25698 },
+    { name: "Touch 6 Switch + 1 Fan + 1 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/23-touch-6-switch-1-fan-1-socket.jpg', mrp: 25398 },
+    { name: "Touch 6 Switch + 1 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/24-touch-6-switch-1-fan-2-socket.jpg', mrp: 25998 },
+    { name: "Touch 8 Switch + 1 Fan + 1 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/25-touch-8-switch-1-fan-1-socket.jpg', mrp: 33398 },
+    { name: "Touch 8 Switch + 1 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/26-touch-8-switch-1-fan-2-socket.jpg', mrp: 33998 },
+    { name: "Touch 10 Switch + 1 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/27-touch-10-switch-1-fan-2-socket.jpg', mrp: 38998 },
+    { name: "Touch 8 Switch + 2 Fan + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/28-touch-8-switch-2-fan-2-socket.jpg', mrp: 35198 },
+    { name: "Touch 12 Switch + 2 Fan · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/29-touch-12-switch-2-fan.jpg', mrp: 44458 },
+    { name: "Touch 6 Switch + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/30-touch-6-switch-2-socket.jpg', mrp: 21798 },
+    { name: "Touch 12 Switch · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/31-touch-12-switch.jpg', mrp: 32398 },
+    { name: "Touch 12 Switch + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/32-touch-12-switch-2-socket.jpg', mrp: 33398 },
+    { name: "Touch 8 Switch + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/33-touch-8-switch-2-socket.jpg', mrp: 22898 },
+    { name: "Touch 10 Switch + 2 Socket · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/34-touch-10-switch-2-socket.jpg', mrp: 28898 },
+    { name: "Touch 16 Switch · 12 Module", description: "12-module black glass touch panel with Wi-Fi app control, and touch control that keeps working without internet.", image_url: '/img/products/35-touch-16-switch.jpg', mrp: 36398 },
+    { name: "6A Socket", description: "6A Socket in matching black glass 2 module plate.", image_url: '/img/products/37-6a-socket.jpg', mrp: 1598 },
+    { name: "16A Socket", description: "16A Socket in matching black glass 2 module plate.", image_url: '/img/products/38-16a-socket.jpg', mrp: 1798 },
+    { name: "IR Nano Remote (9 Switch + 2 Fan)", description: "Pocket IR remote for touch panels: 9 switches and 2 fan regulators..", image_url: '/img/products/39-ir-nano-remote-9-switch-2-fan.jpg', mrp: 500 },
+    { name: "IR Remote (20 Switch + 2 Fan + 2 Dimmer)", description: "IR remote for 20 switches, 2 fan regulators and 2 dimmers, with master on/off, child lock and backlight off..", image_url: '/img/products/40-ir-remote-20-switch-2-fan-2-dimmer.jpg', mrp: 700 },
+    { name: "ESP DC-DC Wi-Fi Module", description: "ESP Wi-Fi module with on-board DC-DC supply, for retrofitting and custom smart switch builds..", image_url: '/img/products/41-esp-dc-dc-wi-fi-module.jpg', mrp: 400 },
+    { name: "IoT Development Board (4 Switch + 1 Fan, with API)", description: "IoT development board with 4 switch channels and 1 fan regulator, with API access, for developers and OEM projects.", image_url: '/img/products/42-iot-development-board-4-switch-1-fan-with-api.jpg', mrp: 25000 },
+    { name: "Alexa Voice Speaker", description: "Smart speaker for voice control of lights, fans and curtains in a room.", image_url: '/img/products/43-alexa-voice-speaker.jpg', mrp: 4499 },
+    { name: "Demo Kit Briefcase", description: "Portable demo case with four working touch panels (Royal Edge, Color, Edge and a white glass panel) and a lit room display. Plugs into any socket, for showing clients at their site.", image_url: '/img/products/44-demo-kit-briefcase.jpg', mrp: 60000 }
   ];
   const img = (u) => {
     if (!u) return 'assets/img/range/royal-edge.webp';
@@ -109,7 +110,8 @@
           <span class="mod">${label[group(p)]}</span>
           <h3>${esc(p.name.replace(/ · \d+ Module$/, ''))}</h3>
           <p>${esc(blurb(p))}</p>
-          <a class="price-lock" href="login.html">Login for price</a>
+          ${p.mrp ? `<span class="price">${inr(p.mrp)}<small>MRP incl. GST</small></span>` : ''}
+          <a class="price-lock" href="login.html">Dealer price after login</a>
         </div>
       </div>`).join('');
     more.hidden = !(filter === 'all' && !expanded && list.length > 8);
@@ -135,6 +137,8 @@
         const data = await r.json();
         // skip old starter items whose images no longer exist
         const live = Array.isArray(data) ? data.filter((p) => !/^\/img\/products\/[a-z]/.test(p.image_url || '')) : [];
+        const known = Object.fromEntries(fallback.map((p) => [p.name, p.mrp]));
+        live.forEach((p) => { if (p.mrp == null) p.mrp = known[p.name]; });
         if (live.length) all = live;
       } catch (_) { /* keep fallback */ }
     }
