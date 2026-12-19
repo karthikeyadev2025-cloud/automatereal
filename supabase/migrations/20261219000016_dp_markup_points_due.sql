@@ -59,3 +59,21 @@ begin
                      jsonb_build_object('amount', p_amount, 'via', p_via, 'note', p_note, 'balance', bal));
   return jsonb_build_object('balance', bal);
 end $$;
+
+-- BV worked out on prices with GST included (tick in Settings), B2B BV at 40% of DP
+insert into settings (key, value, label) values
+  ('bv_includes_gst', 'true', 'BV is worked out on prices including GST')
+on conflict (key) do nothing;
+update settings set value = '40' where key = 'b2b_bv_percent' and value::text = '50';
+
+create or replace function product_bv(p products, p_plan plan_type) returns numeric
+language sql stable security definer set search_path = public as $$
+  select case p_plan
+    when 'B2B' then coalesce(p.bv_b2b, round(product_dp(p)
+                    / case when coalesce((setting('bv_includes_gst') #>> '{}')::boolean, true) then 1 else 1 + p.gst_rate / 100 end
+                    * coalesce(p.b2b_bv_percent, setting_num('b2b_bv_percent', 40)) / 100))
+    else coalesce(p.bv_b2c, round(p.mrp
+                    / case when coalesce((setting('bv_includes_gst') #>> '{}')::boolean, true) then 1 else 1 + p.gst_rate / 100 end
+                    * coalesce(p.b2c_bv_percent, setting_num('b2c_bv_percent', 5)) / 100))
+  end;
+$$;

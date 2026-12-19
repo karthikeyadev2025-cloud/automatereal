@@ -30,7 +30,8 @@ const sections: { title: string; note?: string; items: Def[] }[] = [
       { key: 'dp_basis', label: 'How DP is worked out', kind: 'select', options: [['dve_markup', 'DVE price + markup %'], ['mrp_discount', 'MRP minus discount %']], help: 'Applies to every product without its own fixed DP. Products without a DVE price use the DVE settlement % of MRP.' },
       { key: 'dp_markup_percent', label: 'Markup on DVE price (DP = DVE price + %)', kind: 'percent', help: 'Used when DP is worked out from the DVE price. DP never goes above MRP.' },
       { key: 'b2b_dp_discount_percent', label: 'Discount (DP = MRP − %)', kind: 'percent', help: 'Used only when DP is worked out from MRP.' },
-      { key: 'b2b_bv_percent', label: 'B2B BV, % of DP after GST', kind: 'percent', help: 'Used when a product has no fixed B2B BV.' },
+      { key: 'b2b_bv_percent', label: 'B2B BV, % of DP', kind: 'percent', help: 'Used when a product has no fixed B2B BV.' },
+      { key: 'bv_includes_gst', label: 'Work out BV on prices including GST', kind: 'bool', help: 'Ticked: BV is a % of the price with GST. Unticked: GST is taken out first.' },
       { key: 'referral_percent', label: 'Referral commission, % of BV', kind: 'percent', help: 'Paid to the direct sponsor.' },
       { key: 'referral_on', label: 'Referral paid on', kind: 'select', options: [['every', 'Every B2B purchase'], ['first', 'First B2B purchase only']] },
       { key: 'matching_tiers', label: 'Matching bonus by direct sponsors', kind: 'tiers', help: 'Weekly: smaller team BV × %. Below the first tier there is no matching and BV stays in carry forward.' },
@@ -45,7 +46,7 @@ const sections: { title: string; note?: string; items: Def[] }[] = [
     title: 'B2C · Customer sales',
     note: 'Customer pays MRP. Seller earns retail margin, personal commission and demo expenses; uplines earn rank difference income.',
     items: [
-      { key: 'b2c_bv_percent', label: 'B2C BV, % of MRP after GST', kind: 'percent', help: 'Used when a product has no fixed B2C BV.' },
+      { key: 'b2c_bv_percent', label: 'B2C BV, % of MRP', kind: 'percent', help: 'Used when a product has no fixed B2C BV.' },
       { key: 'retail_margin_percent', label: 'Retail margin, % of sale after GST', kind: 'percent' },
       { key: 'personal_commission_percent', label: 'Personal commission, % of BV', kind: 'percent' },
       { key: 'demo_expense_percent', label: 'Demo expenses, % of BV', kind: 'percent' },
@@ -259,8 +260,9 @@ function Example({ d }: { d: Record<string, any> }) {
   const dp = (d.dp_basis ?? 'mrp_discount') === 'dve_markup'
     ? Math.min(mrp, Math.round(mrp * (d.dve_settlement?.percent ?? 65) / 100 * (1 + (d.dp_markup_percent ?? 20) / 100)))
     : Math.round(mrp * (1 - (d.b2b_dp_discount_percent ?? 15) / 100));
-  const bvB2b = Math.round((dp / (1 + gst / 100)) * (d.b2b_bv_percent ?? 50) / 100);
-  const bvB2c = Math.round((mrp / (1 + gst / 100)) * (d.b2c_bv_percent ?? 5) / 100);
+  const g = (d.bv_includes_gst ?? true) ? 1 : 1 + gst / 100;
+  const bvB2b = Math.round((dp / g) * (d.b2b_bv_percent ?? 40) / 100);
+  const bvB2c = Math.round((mrp / g) * (d.b2c_bv_percent ?? 5) / 100);
   const tiers: any[] = d.matching_tiers ?? [];
   const top = tiers.length ? tiers[tiers.length - 1].percent : 0;
   return (
