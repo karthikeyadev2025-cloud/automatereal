@@ -45,8 +45,9 @@ class PointsScreen extends StatelessWidget {
                     Text('Wallet balance', style: TextStyle(color: Color(0xFFC9D6E3), fontSize: 14)),
                   ]),
                   const SizedBox(height: 10),
-                  Text(points(d['balance']), style: const TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.w800)),
-                  const Text('RB Points  ·  1 point = ₹1', style: TextStyle(color: Color(0xFF9FB3C8), fontSize: 13)),
+                  Text(points(d['balance']), style: TextStyle(color: toD(d['balance']) < 0 ? const Color(0xFFFF9F7A) : Colors.white, fontSize: 38, fontWeight: FontWeight.w800)),
+                  Text(toD(d['balance']) < 0 ? 'Amount due ₹${points(-toD(d['balance']))}  ·  pay the company to clear it' : 'RB Points  ·  1 point = ₹1',
+                      style: TextStyle(color: toD(d['balance']) < 0 ? const Color(0xFFFFC9B5) : const Color(0xFF9FB3C8), fontSize: 13)),
                   const SizedBox(height: 18),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(backgroundColor: RA.tealBright, foregroundColor: RA.navy),

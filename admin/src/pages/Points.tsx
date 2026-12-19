@@ -92,7 +92,7 @@ export default function Points() {
                   {rows.map((r: any) => (
                     <tr key={r.consultant_id}>
                       <td><b>{r.full_name}</b><div className="muted small">{r.code} · {r.phone}</div></td>
-                      <td className="r"><b>{num(r.balance, 2)}</b></td>
+                      <td className="r"><b className={Number(r.balance) < 0 ? 'neg' : ''}>{num(r.balance, 2)}</b>{Number(r.balance) < 0 && <div className="neg small">Due ₹{num(-Number(r.balance), 2)}</div>}</td>
                       <td className="r">{num(r.total_added, 2)}</td>
                       <td className="r">{num(r.total_spent, 2)}</td>
                       <td>{dateTime(r.last_activity)}</td>
@@ -156,7 +156,7 @@ export default function Points() {
                 <select value={via} onChange={(e) => setVia(e.target.value)}>{MODES.map((m) => <option key={m}>{m}</option>)}</select>
               </Field>
             )}
-            <Field label={open === 'credit' ? 'Reference / note' : 'Reason'} hint={open === 'credit' ? 'PhonePe transaction ID, receipt no. or who collected the cash' : 'Shown to the consultant'}>
+            <Field label={open === 'credit' ? 'Reference / note' : 'Reason'} hint={open === 'credit' ? 'PhonePe transaction ID, receipt no. or who collected the cash' : 'Shown to the consultant. You can deduct more than the balance: the wallet then shows a minus amount as due.'}>
               <input value={note} onChange={(e) => setNote(e.target.value)} />
             </Field>
             <button className="btn" disabled={busy || !(Number(amount) > 0) || (open === 'debit' && !note.trim())} onClick={save}>

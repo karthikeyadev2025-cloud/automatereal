@@ -27,7 +27,9 @@ const sections: { title: string; note?: string; items: Def[] }[] = [
     title: 'B2B · Binary plan',
     note: 'Consultant buys at DP. BV goes up the binary tree to Team A / Team B and is matched every week.',
     items: [
-      { key: 'b2b_dp_discount_percent', label: 'Self discount (DP = MRP − %)', kind: 'percent' },
+      { key: 'dp_basis', label: 'How DP is worked out', kind: 'select', options: [['dve_markup', 'DVE price + markup %'], ['mrp_discount', 'MRP minus discount %']], help: 'Applies to every product without its own fixed DP. Products without a DVE price use the DVE settlement % of MRP.' },
+      { key: 'dp_markup_percent', label: 'Markup on DVE price (DP = DVE price + %)', kind: 'percent', help: 'Used when DP is worked out from the DVE price. DP never goes above MRP.' },
+      { key: 'b2b_dp_discount_percent', label: 'Discount (DP = MRP − %)', kind: 'percent', help: 'Used only when DP is worked out from MRP.' },
       { key: 'b2b_bv_percent', label: 'B2B BV, % of DP after GST', kind: 'percent', help: 'Used when a product has no fixed B2B BV.' },
       { key: 'referral_percent', label: 'Referral commission, % of BV', kind: 'percent', help: 'Paid to the direct sponsor.' },
       { key: 'referral_on', label: 'Referral paid on', kind: 'select', options: [['every', 'Every B2B purchase'], ['first', 'First B2B purchase only']] },
@@ -254,7 +256,9 @@ function RowsEditor({ rows, onChange, cols, preview, disabled }: {
 function Example({ d }: { d: Record<string, any> }) {
   const mrp = 60000;
   const gst = 18;
-  const dp = Math.round(mrp * (1 - (d.b2b_dp_discount_percent ?? 15) / 100));
+  const dp = (d.dp_basis ?? 'dve_markup') === 'dve_markup'
+    ? Math.min(mrp, Math.round(mrp * (d.dve_settlement?.percent ?? 65) / 100 * (1 + (d.dp_markup_percent ?? 20) / 100)))
+    : Math.round(mrp * (1 - (d.b2b_dp_discount_percent ?? 15) / 100));
   const bvB2b = Math.round((dp / (1 + gst / 100)) * (d.b2b_bv_percent ?? 50) / 100);
   const bvB2c = Math.round((mrp / (1 + gst / 100)) * (d.b2c_bv_percent ?? 5) / 100);
   const tiers: any[] = d.matching_tiers ?? [];

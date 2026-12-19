@@ -131,7 +131,7 @@
           </div>
           <div class="dash-grid">
             <div class="tile"><small>Current balance</small><b>${inr(w.current_balance)}</b><span>Paid till date ${inr(w.paid)}</span></div>
-            <div class="tile"><small>RB Points</small><b>${num(pts.balance)}</b><span>1 RB Point = ₹1</span></div>
+            <div class="tile"><small>RB Points</small><b${Number(pts.balance) < 0 ? ' style="color:#C2410C"' : ''}>${num(pts.balance)}</b><span>${Number(pts.balance) < 0 ? 'Amount due ₹' + num(-Number(pts.balance)) : '1 RB Point = ₹1'}</span></div>
             <div class="tile"><small>Team A / Team B</small><b>${num(team.a)} / ${num(team.b)}</b><span>${num(team.direct)} direct referrals</span></div>
             <div class="tile"><small>This week's BV</small><b>${num(wk.team_a)} / ${num(wk.team_b)}</b><span>Left / right · carry ${num((d.carry || {}).a)} / ${num((d.carry || {}).b)}</span></div>
             <div class="tile"><small>Rank</small><b>${esc((d.rank || {}).name || '—')}</b><span>Matching ${num((d.matching || {}).percent)}%</span></div>

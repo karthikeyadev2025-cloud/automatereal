@@ -171,3 +171,5 @@ input.sm, select.sm { padding: 5px 8px; font-size: .85rem; margin-top: 4px; }
 .nowrap { white-space: nowrap; }
 
 .login-credit { margin-top: 18px; text-align: center; font-size: .78rem; color: var(--muted, #7A8A9B); }
+
+.neg { color: #C2410C; }
