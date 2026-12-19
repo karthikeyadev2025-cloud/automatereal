@@ -256,7 +256,7 @@ function RowsEditor({ rows, onChange, cols, preview, disabled }: {
 function Example({ d }: { d: Record<string, any> }) {
   const mrp = 60000;
   const gst = 18;
-  const dp = (d.dp_basis ?? 'dve_markup') === 'dve_markup'
+  const dp = (d.dp_basis ?? 'mrp_discount') === 'dve_markup'
     ? Math.min(mrp, Math.round(mrp * (d.dve_settlement?.percent ?? 65) / 100 * (1 + (d.dp_markup_percent ?? 20) / 100)))
     : Math.round(mrp * (1 - (d.b2b_dp_discount_percent ?? 15) / 100));
   const bvB2b = Math.round((dp / (1 + gst / 100)) * (d.b2b_bv_percent ?? 50) / 100);

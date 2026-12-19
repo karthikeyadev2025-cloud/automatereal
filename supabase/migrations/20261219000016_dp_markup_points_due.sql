@@ -2,7 +2,7 @@
 -- super admin gives points on credit.
 
 insert into settings (key, value, label) values
-  ('dp_basis', '"dve_markup"', 'How DP is worked out: dve_markup = DVE price + markup %, mrp_discount = MRP minus discount %'),
+  ('dp_basis', '"mrp_discount"', 'How DP is worked out: dve_markup = DVE price + markup %, mrp_discount = MRP minus discount %'),
   ('dp_markup_percent', '20', 'DP = DVE price plus this %')
 on conflict (key) do nothing;
 
@@ -18,7 +18,7 @@ language sql stable security definer set search_path = public as $$
     p.dp,
     case when p.dp_discount_percent is not null
          then round(p.mrp * (1 - p.dp_discount_percent / 100)) end,
-    case when coalesce(setting('dp_basis') #>> '{}', 'dve_markup') = 'dve_markup'
+    case when coalesce(setting('dp_basis') #>> '{}', 'mrp_discount') = 'dve_markup'
          then least(p.mrp, round(
                 coalesce(p.dve_cost_price * case when coalesce((setting('dve_settlement')->>'gst_extra')::boolean, false)
                                                  then 1 + p.gst_rate / 100 else 1 end,
