@@ -17,9 +17,11 @@ export type Col = {
   hint?: string;
 };
 
-export function CrudTable({ table, cols, order = 'id', title, defaults = {}, pk = 'id', onSaved, readOnly }: {
+export function CrudTable({ table, cols, order = 'id', title, defaults = {}, pk = 'id', onSaved, readOnly, hideInactive }: {
   table: string; cols: Col[]; order?: string; title: string; defaults?: Record<string, unknown>; pk?: string; onSaved?: () => void; readOnly?: boolean;
+  hideInactive?: boolean;
 }) {
+  const [showOff, setShowOff] = useState(false);
   const { data, loading, error, reload } = useLoad(async () => {
     const { data, error } = await supabase.from(table).select('*').order(order);
     if (error) throw error;
@@ -54,17 +56,19 @@ export function CrudTable({ table, cols, order = 'id', title, defaults = {}, pk 
   }
 
   const shown = cols.filter((c) => !c.hideInTable);
+  const offCount = hideInactive ? (data ?? []).filter((r: any) => r.is_active === false).length : 0;
+  const rows = hideInactive && !showOff ? (data ?? []).filter((r: any) => r.is_active !== false) : (data ?? []);
 
   return (
     <>
-      <div className="card-head"><h3>{title}</h3>{readOnly ? <span className="muted small">View only · super admin can edit</span> : <button className="btn sm" onClick={() => setEdit({ ...defaults })}>Add</button>}</div>
+      <div className="card-head"><h3>{title}{hideInactive && <span className="muted small"> · {rows.length} shown</span>}</h3>{offCount > 0 && <label className="muted small row gap"><input type="checkbox" checked={showOff} onChange={(e) => setShowOff(e.target.checked)} /> Show {offCount} switched off</label>}{readOnly ? <span className="muted small">View only · super admin can edit</span> : <button className="btn sm" onClick={() => setEdit({ ...defaults })}>Add</button>}</div>
       <Loadable loading={loading} error={error}>
         {!data?.length ? <Empty /> : (
           <div className="table-wrap">
             <table className="table">
               <thead><tr>{shown.map((c) => <th key={c.key}>{c.label}</th>)}<th></th></tr></thead>
               <tbody>
-                {data.map((r: any) => (
+                {rows.map((r: any) => (
                   <tr key={r[pk]}>
                     {shown.map((c) => (
                       <td key={c.key}>

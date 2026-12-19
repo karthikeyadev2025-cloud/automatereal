@@ -30,6 +30,7 @@ export default function Products() {
           table="products"
           title="Product"
           order="sort"
+          hideInactive
           onSaved={reload}
           defaults={{ gst_rate: 18, b2b_eligible: true, b2c_eligible: true, is_active: true, sort: 0 }}
           cols={[
